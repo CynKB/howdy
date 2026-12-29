@@ -48,18 +48,23 @@ button.lnk{min-height:44px;padding:8px;margin:0;border:0;background:none;box-sha
 button.lnk::after{display:none}button.lnk:active{transform:none}
 .foto{touch-action:manipulation;-webkit-user-select:none;user-select:none}
 main{position:relative}
-/* Agent Billy */
-.billy{text-align:left;border:2px solid #6b3a1e;border-radius:12px;background:#1d355e;color:#fff3d6;padding:18px 18px 8px;margin:14px 0}
-.billy h3{border:0;margin:0 0 10px;padding:0;color:#f0c36a}
-.billy p{margin:9px 0;padding-left:28px;position:relative;font-size:16px;animation:op .3s}
-.billy p::before{content:"\2713";position:absolute;left:4px;color:#f0c36a;font-weight:700}
-.billy p.stop{font-weight:700;margin-bottom:14px}.billy p.stop::before{content:"!"}
 @keyframes op{from{opacity:0;transform:translateY(6px)}}
 .stempel{display:inline-block;margin:16px 0 8px;padding:12px 20px;border:5px double #82230f;border-radius:10px;color:#82230f;font:400 24px/1.2 Rye,Georgia,serif;transform:rotate(-6deg);animation:stamp .35s ease-in}
 .stempel small{display:block;font:700 13px/1.4 Figtree,Arial,sans-serif;letter-spacing:.5px}
 @keyframes stamp{from{transform:rotate(-6deg) scale(2.6);opacity:0}}
 .hoedje{position:absolute;z-index:3;pointer-events:none;transition:left 1s cubic-bezier(.4,-.3,.5,1),top 1s cubic-bezier(.3,1.3,.6,1),transform 1s}
 .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:10;width:max-content;max-width:88vw;padding:12px 20px;border:2px solid #d9a441;border-radius:12px;background:#1d355e;color:#fff3d6;font-weight:700;text-align:center;animation:op .3s}
+/* Katy */
+.katy{position:fixed;left:0;bottom:6px;width:170px;z-index:8;pointer-events:none;animation:wandel 9s linear forwards}
+.katy>div{animation:stapje .36s ease-in-out infinite alternate}
+.katy span{display:block;width:max-content;margin:0 0 6px 24px;padding:8px 14px;border:2px solid #6b3a1e;border-radius:14px 14px 14px 3px;background:#fffaf0;color:#33190f;font-weight:700;font-size:15px;box-shadow:0 3px 8px rgba(51,25,15,.3)}
+.katy .pt{transform-box:fill-box;transform-origin:50% 0;animation:pootje .36s ease-in-out infinite alternate}.katy .pt.b{animation-direction:alternate-reverse}
+.katy .staart{transform-origin:44px 78px;animation:zwaai 1.1s ease-in-out infinite alternate}
+.katy.stil{left:calc(50% - 85px);animation:none}.katy.stil *{animation:none!important}
+@keyframes wandel{from{transform:translateX(-200px)}to{transform:translateX(calc(100vw + 40px))}}
+@keyframes stapje{to{transform:translateY(-4px)}}
+@keyframes pootje{from{transform:rotate(-20deg)}to{transform:rotate(20deg)}}
+@keyframes zwaai{from{transform:rotate(-7deg)}to{transform:rotate(12deg)}}
 /* Saloondeuren */
 .saloon{position:fixed;inset:0;z-index:9;pointer-events:none;perspective:1100px;overflow:hidden;animation:uit .35s 3.05s forwards}
 .saloon i{position:absolute;top:0;bottom:0;width:50.2%;border:14px solid #5a2f16;box-sizing:border-box;background:repeating-linear-gradient(#9a5a2c 0 5px,#7d431d 5px 25px,#4a2410 25px 30px);box-shadow:inset 0 0 0 3px #3a1b0b,inset 0 0 40px rgba(30,12,4,.55)}
@@ -145,9 +150,7 @@ function uitnodiging() {
   if (!een) zet(stuur); zet(fout); stuur.onclick = verstuur;
   function verstuur() {
     var alle = [].slice.call(K.querySelectorAll("button")); alle.forEach(function (x) { x.disabled = true; }); fout.textContent = "Even geduld...";
-    /* Het antwoord gaat meteen weg; Billy speelt intussen zijn rol */
-    var komt = keus.some(function (x) { return x !== "nee"; });
-    google.script.run.withSuccessHandler(function () { if (!komt) { bedankt(); return; } onthoud(); billy(function () { klaar(false); }); }).withFailureHandler(function () { alle.forEach(function (x) { x.disabled = false; }); fout.textContent = "Dat lukte niet. Probeer het nog een keer, of stuur een appje."; }).antwoord(D.code, keus);
+    google.script.run.withSuccessHandler(function () { onthoud(); klaar(false); }).withFailureHandler(function () { alle.forEach(function (x) { x.disabled = false; }); fout.textContent = "Dat lukte niet. Probeer het nog een keer, of stuur een appje."; }).antwoord(D.code, keus);
   }
 }
 /* Vraag aan de gastvrouw: komt in haar mail en in de lijst */
@@ -159,8 +162,7 @@ function vraagje() {
       .withFailureHandler(function () { b.disabled = false; b.textContent = "Lukte niet, probeer opnieuw"; }).vraag(D.code, t.value.trim()); };
   zet(t, b, m);
 }
-function leeg() { var m = K.querySelector("audio"); [].slice.call(K.childNodes).forEach(function (x) { if (x !== m) x.remove(); }); scrollTo(0, 0); }
-function bedankt() { onthoud(); klaar(false); }
+function leeg() { K.pagina = null; var m = K.querySelector("audio"); [].slice.call(K.childNodes).forEach(function (x) { if (x !== m) x.remove(); }); scrollTo(0, 0); }
 function onthoud() {
   var T = { vlees: "ja, vlees", vega: "ja, vegetarisch", nee: "komt niet" };
   D.eerder = D.wie.map(function (n, i) { return n + ": " + T[keus[i]]; }).join("; ");
@@ -183,16 +185,7 @@ function klaar(terug) {
     blok("🕵️ KYC: Know Your Cowboy"); var kp = el("div"); zet(kp); kyc(kp, komt);
   }
   blok("❓ Heb je nog een vraag?"); vraagje();
-}
-/* Agent Billy: een grap, geen echte AI */
-function billy(verder) {
-  leeg(); var d = el("div", "", "billy"); d.setAttribute("role", "status"); d.appendChild(el("h3", "🤖 Agent Billy regelt het")); zet(d);
-  var r = ["Antwoord veilig ontvangen", "Agenda bekeken... grapje, dat mag ik niet", "Hoed gecontroleerd: staat scheef, dus goed", "Risico op spontaan dansen: hoog"], i = 0;
-  (function volgende() {
-    if (i < r.length) { d.appendChild(el("p", r[i++])); setTimeout(volgende, 850); return; }
-    d.appendChild(el("p", "Menselijke goedkeuring vereist", "stop"));
-    var b = el("button", "Yeehaw, akkoord", "s"); b.type = "button"; b.onclick = verder; zet(b);
-  })();
+  katy(komt.length ? "Miauw! Tot op het feest!" : "Miauw... tot gauw!", terug ? 500 : 6500);
 }
 /* Know Your Cowboy: antwoorden worden niet verstuurd of bewaard */
 var KYC = [
@@ -207,23 +200,45 @@ function kyc(plek, wie) {
     plek.textContent = "";
     if (n === KYC.length) {
       var z = el("div", "GOEDGEKEURD", "stempel"); z.appendChild(el("small", "door Compliance, met lichte twijfel")); plek.appendChild(z);
-      plek.appendChild(el("p", (wie.length > 1 ? "Jullie cowboynamen: " : "Jouw cowboynaam: ") + rij(cowboy(wie)), "antw")); plek.appendChild(el("p", "Risicoprofiel: gevaarlijk gezellig.")); plek.appendChild(el("p", "Je antwoorden zijn nergens bewaard.", "klein")); return;
+      plek.appendChild(el("p", (wie.length > 1 ? "Jullie cowboynamen: " : "Jouw cowboynaam: ") + rij(cowboy(D.wie).filter(function (_, i) { return wie.indexOf(D.wie[i]) >= 0; })), "antw")); plek.appendChild(el("p", "Risicoprofiel: gevaarlijk gezellig.")); plek.appendChild(el("p", "Je antwoorden zijn nergens bewaard.", "klein")); return;
     }
     var q = KYC[n++]; plek.appendChild(el("p", "Vraag " + n + " van " + KYC.length, "klein")); plek.appendChild(el("p", q[0], "antw"));
     q[1].forEach(function (a) { var b = el("button", a); b.type = "button"; b.onclick = stap; plek.appendChild(b); });
   }
 }
-/* Geheim: tik vijf keer op de kat */
+/* Katy wandelt met de gestolen hoed het beeld uit zodra iemand onderaan pagina 2 is */
+var KATY = '<svg viewBox="0 0 210 150" width="100%"><g class="staart"><path d="M44 78C18 74 8 50 20 30" fill="none" stroke="#2e211b" stroke-width="12" stroke-linecap="round"/><path d="M17 40l4-11" stroke="#d07a2d" stroke-width="12" stroke-linecap="round"/></g>' +
+  '<g stroke-linecap="round" stroke-width="13"><path class="pt a" d="M62 92v36" stroke="#1f1612"/><path class="pt b" d="M126 92v36" stroke="#b9642a"/></g>' +
+  '<path d="M40 82c0-22 22-30 50-28 26-3 52 0 54 26 2 20-20 27-50 27S40 104 40 82z" fill="#d07a2d"/><path d="M44 70c8-14 24-18 40-16 2 14-8 26-22 28-10 2-18-2-18-12z" fill="#2e211b"/><path d="M98 54c14-3 30 0 38 8-4 12-18 16-28 12-8-4-12-12-10-20z" fill="#2e211b"/><path d="M56 100c20 8 56 8 80-4 4 8-20 12-44 11-18 0-32-2-36-7z" fill="#fff"/>' +
+  '<g stroke-linecap="round" stroke-width="13"><path class="pt b" d="M74 92v34" stroke="#d07a2d"/><path class="pt b" d="M74 126v3" stroke="#fff"/><path class="pt a" d="M138 90v36" stroke="#2e211b"/><path class="pt a" d="M138 126v3" stroke="#fff"/></g>' +
+  '<path d="M137 40l-3-22 17 12zM177 40l7-22-18 11z" fill="#2e211b"/><ellipse cx="158" cy="50" rx="27" ry="24" fill="#d07a2d"/><path d="M158 26c16 0 27 10 27 24-10 2-20-4-25-14z" fill="#2e211b"/><path d="M158 36c4 8 6 12 14 20 0 12-6 18-14 18s-14-6-14-18c8-8 10-12 14-20z" fill="#fff"/>' +
+  '<ellipse cx="148" cy="49" rx="4.5" ry="5.5" fill="#c9d25a"/><ellipse cx="169" cy="49" rx="4.5" ry="5.5" fill="#c9d25a"/><ellipse cx="149" cy="49" rx="1.8" ry="4.6"/><ellipse cx="170" cy="49" rx="1.8" ry="4.6"/><path d="M155 58h7l-3.500 4z" fill="#d9777a"/><path d="M158.500 62c0 4-5 5-7 2m7-2c0 4 5 5 7 2M142 60l-14-3m14 7l-13 3M175 60l14-3m-14 7l13 3" fill="none" stroke="#3a2a20" stroke-width="1.4" stroke-linecap="round"/>' +
+  '<path d="M134 68c14 9 34 9 48 0l-3 9c-6 4-10 5-12 6l-8 15-9-15c-5-1-9-3-13-6z" fill="#c1272d"/><g fill="#fff"><circle cx="150" cy="78" r="1.600"/><circle cx="159" cy="84" r="1.600"/><circle cx="168" cy="78" r="1.600"/></g>' +
+  '<g transform="translate(120 -4) scale(.77)"><path d="M27 38C28 16 34 5 42 8q8 5 16 0c8-3 14 8 15 30z" fill="#8a5427" stroke="#3a1b0b" stroke-width="2.500"/><path d="M26 31q24 8 48 0l1 8q-25 9-50 0z" fill="#3a1b0b"/><path d="M3 32c10 10 26 7 47 8s37 2 47-8c0 16-22 22-47 22S3 48 3 32z" fill="#a5682f" stroke="#3a1b0b" stroke-width="2.500"/></g></svg>';
+function katy(tekst, wacht) {
+  var af = false, t0 = Date.now(), pag = {}; K.pagina = pag;
+  function kijk() {
+    if (K.pagina !== pag) { removeEventListener("scroll", kijk); return; }
+    if (af || innerHeight + scrollY < document.documentElement.scrollHeight - 60) return;
+    af = true; removeEventListener("scroll", kijk); setTimeout(loop, Math.max(500, wacht - (Date.now() - t0)));
+  }
+  function loop() {
+    if (K.pagina !== pag) return; var d = el("div", "", "katy"), b = el("span", tekst), k = el("div"); d.setAttribute("aria-hidden", "true"); k.innerHTML = KATY; d.appendChild(b); d.appendChild(k);
+    if (RUSTIG) d.className = "katy stil"; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 9200);
+  }
+  addEventListener("scroll", kijk, { passive: true }); setTimeout(kijk, 600);
+}
+/* Extra: tik op de kat in de foto en ze steelt een hoed */
 (function () {
-  var img = document.getElementById("foto"), n = 0, laatst = 0, bezig = false;
+  var img = document.getElementById("foto"), laatst = 0, bezig = false;
   img.addEventListener("click", function (e) {
     if (!D || bezig) return; var r = img.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-    if (x < .1 || x > .34 || y < .6) return; var nu = Date.now(); n = nu - laatst < 1500 ? n + 1 : 1; laatst = nu; if (n < 5) return;
-    n = 0; bezig = true; var h = el("div", "", "hoedje"), B = img.offsetWidth, H = img.offsetHeight, L = img.offsetLeft, T = img.offsetTop;
+    if (x < .1 || x > .34 || y < .6) return; var nu = Date.now(); if (nu - laatst < 400) return; laatst = nu;
+    bezig = true; var h = el("div", "", "hoedje"), B = img.offsetWidth, H = img.offsetHeight, L = img.offsetLeft, T = img.offsetTop;
     h.innerHTML = '<svg viewBox="0 0 100 56" width="100%"><path d="M27 38C28 16 34 5 42 8q8 5 16 0c8-3 14 8 15 30z" fill="#8a5427" stroke="#3a1b0b" stroke-width="2.5"/><path d="M26 31q24 8 48 0l1 8q-25 9-50 0z" fill="#3a1b0b"/><path d="M3 32c10 10 26 7 47 8s37 2 47-8c0 16-22 22-47 22S3 48 3 32z" fill="#a5682f" stroke="#3a1b0b" stroke-width="2.5"/></svg>';
     h.style.width = B * .125 + "px"; h.style.left = L + B * .56 + "px"; h.style.top = T + H * .42 + "px"; img.parentNode.appendChild(h); h.getBoundingClientRect();
     requestAnimationFrame(function () { h.style.left = L + B * .19 + "px"; h.style.top = T + H * .645 + "px"; h.style.transform = "rotate(-8deg)"; });
-    var t = el("div", "🐾 Betrapt! De kat heeft een hoed gestolen.", "toast"); t.setAttribute("role", "status"); setTimeout(function () { document.body.appendChild(t); }, 900);
+    var t = el("div", "🐾 Betrapt! Katy heeft een hoed gestolen.", "toast"); t.setAttribute("role", "status"); setTimeout(function () { document.body.appendChild(t); }, 900);
     setTimeout(function () { t.remove(); h.remove(); bezig = false; }, 6500);
   });
 })();
@@ -263,9 +278,9 @@ function aftellen() {
   if (n >= 0) zet(el("div", n > 1 ? "Nog " + n + " dagen tot de rodeo" : n ? "Morgen is de rodeo!" : "Vandaag is de rodeo!", "tel"));
 }
 var VOOR = ["Dusty", "Lucky", "Wild", "Rusty", "Sunny", "Thunder", "Lasso", "Peachy", "Cactus", "Prairie", "Silver", "Rodeo", "Bandana", "Stetson", "Maverick", "Buckaroo", "Texas", "Golden"];
-function som(n) { var h = 7; for (var i = 0; i < n.length; i++) h = (h * 31 + n.charCodeAt(i)) % 99991; return h; }
-/* Elke naam krijgt altijd dezelfde cowboynaam; binnen een groep nooit twee keer hetzelfde voorvoegsel */
-function cowboy(wie) { var op = []; return wie.map(function (n) { n = n.replace(/^(tante|ome|oom|oma|opa)\s+/i, ""); var i = som(n) % VOOR.length; while (op.indexOf(i) >= 0) i = (i + 1) % VOOR.length; op.push(i); return VOOR[i] + " " + n; }); }
+function som(n) { var h = 34; for (var i = 0; i < n.length; i++) h = (h * 31 + n.charCodeAt(i)) % 99991; return h; }
+/* Zelfde berekening als in de lijst (tabblad Cowboynamen) */
+function cowboy(wie) { var op = [], g = wie.join(""); return wie.map(function (n) { var i = som(n + g) % VOOR.length; while (op.indexOf(i) >= 0) i = (i + 1) % VOOR.length; op.push(i); return VOOR[i] + " " + n.replace(/^(tante|ome|oom|oma|opa)\s+/i, ""); }); }
 function rij(a) { return a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " & " + a[a.length - 1]; }
 /* Agendaknoppen. Datum en plek komen uit de lijst en staan dus niet in deze openbare code. */
 function agenda() {
