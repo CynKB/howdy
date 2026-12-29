@@ -9,12 +9,17 @@ main{max-width:1200px;margin:0 auto;padding:18px 14px 40px}
 h1{font:400 clamp(32px,8vw,52px)/1.15 Rye,Georgia,serif;color:#9b2f1c;margin:0}
 p{margin:8px 0}.fout{color:#a11;font-weight:700}
 .bar{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px 22px;margin:12px 0 16px}
-button{font:700 16px/1.2 Figtree,Arial,sans-serif;min-height:48px;padding:10px 20px;border:2px solid #6b3a1e;border-radius:12px;background:#1d355e;color:#fff;cursor:pointer}
-button:disabled{opacity:.55}button:focus-visible{outline:3px solid #1f5c99;outline-offset:2px}
-label{display:inline-flex;align-items:center;gap:9px;min-height:44px;font-weight:600;cursor:pointer}input{width:22px;height:22px;accent-color:#1d355e}
+/* Zelfde knoppen als de uitnodiging: rood leer = hoofdactie, perkament = extra */
+button{position:relative;font:700 17px/1.2 Figtree,Arial,sans-serif;min-height:60px;padding:14px 26px;border:2px solid #6b3a1e;border-radius:12px;background:linear-gradient(#fffaf0,#f3dfb8);color:#1d355e;box-shadow:0 3px 0 #6b3a1e,0 5px 9px rgba(51,25,15,.22);transition:transform .08s,box-shadow .08s;-webkit-tap-highlight-color:transparent;cursor:pointer}
+button::after{content:"";position:absolute;inset:4px;border:1.5px dashed #c98f35;border-radius:7px;pointer-events:none}
+button:active:not(:disabled){transform:translateY(3px);box-shadow:0 0 0 #6b3a1e}
+button.s{font:400 18px/1.25 Rye,Georgia,serif;letter-spacing:.3px;background:linear-gradient(#a83a22,#82230f);color:#fff3d6;border-color:#4f1609;box-shadow:0 3px 0 #4f1609,0 5px 9px rgba(51,25,15,.28)}
+button.s::after{border-color:#f0c36a}button.s:disabled{background:#d9c39a;color:#6b4a2c;border-color:#a98a5c;box-shadow:none;cursor:default}button.s:disabled::after{border-color:#a98a5c}
+button:focus-visible{outline:3px solid #1f5c99;outline-offset:2px}@media (prefers-reduced-motion:reduce){button{transition:none}}
+label{display:inline-flex;align-items:center;gap:9px;min-height:44px;font-weight:600;cursor:pointer}input{width:26px;height:26px;margin:0;accent-color:#82230f}
 .muur{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px;padding:16px;border:3px solid #5a2f16;border-radius:10px;background:repeating-linear-gradient(90deg,#8a4e25 0 58px,#6f3b18 58px 61px)}
 .muur:empty{display:none}
-.p{position:relative;display:block;width:100%;min-height:0;margin:0;padding:7px 7px 9px;border:0;border-radius:3px;background:#f6e3b6;color:#4a2410;box-shadow:0 2px 5px rgba(0,0,0,.4);font-weight:400}
+button.p::after{display:none}.p{position:relative;display:block;width:100%;min-height:0;margin:0;padding:7px 7px 9px;border:0;border-radius:3px;background:#f6e3b6;color:#4a2410;box-shadow:0 2px 5px rgba(0,0,0,.4);font-weight:400}button.p:active:not(:disabled){box-shadow:0 1px 3px rgba(0,0,0,.4)}
 .p:nth-child(2n){transform:rotate(1.3deg)}.p:nth-child(3n){transform:rotate(-1.2deg)}.p.host{box-shadow:0 0 0 3px #d9a441,0 2px 5px rgba(0,0,0,.4)}
 .p:disabled{opacity:1;cursor:default}
 .p img,.leeg{display:block;width:100%;aspect-ratio:1;object-fit:cover}.leeg{display:flex;align-items:center;justify-content:center;background:#e7cf98;color:#b97a17;font-size:52px}
@@ -22,11 +27,11 @@ label{display:inline-flex;align-items:center;gap:9px;min-height:44px;font-weight
 .p i{position:absolute;top:-9px;right:-6px;padding:2px 7px;border-radius:8px;background:#82230f;color:#fff;font:700 11px/1.4 Figtree,Arial,sans-serif;letter-spacing:.5px}
 .zonder small{display:none}
 dialog{border:3px solid #d9a441;border-radius:14px;background:#fbf1dc;color:#4a2410;padding:14px;max-width:min(92vw,560px);width:100%;text-align:center}dialog::backdrop{background:rgba(15,25,48,.8)}
-dialog img{display:block;width:100%;border-radius:6px}dialog p{font:400 22px/1.25 Rye,Georgia,serif}
+dialog img{display:block;width:100%;border-radius:6px}dialog button{width:100%}dialog p{font:400 22px/1.25 Rye,Georgia,serif}
 @media(max-width:420px){.muur{grid-template-columns:repeat(2,1fr);gap:12px;padding:12px}}
 </style></head><body><main><div class="k">
 <h1>Het Sheriff-bord</h1><p id="t" role="status">Even geduld, het bord wordt opgehangen...</p>
-<div class="bar"><button type="button" id="v">Ververs het bord</button><label><input type="checkbox" id="e" checked>Toon echte namen</label></div>
+<div class="bar"><button type="button" class="s" id="v">Ververs het bord</button><label><input type="checkbox" id="e" checked>Toon echte namen</label></div>
 <div class="muur" id="m"></div></div></main>
 <dialog id="d"><img id="di" alt=""><p id="dn"></p><button type="button" id="ds">Sluiten</button></dialog>
 <script>
