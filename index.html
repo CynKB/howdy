@@ -79,6 +79,7 @@ figure{margin:0}
 .kaart .agt{margin:0}.kaart .klein{margin:2px 0 8px;line-height:1.35}.stapel .cam{margin:0 0 9px;padding:12px 6px}.stapel .cam:last-child{margin-bottom:4px}
 @media(max-width:359px){.kaart{grid-template-columns:92px 1fr;gap:10px;padding:9px}.stapel .cam{font-size:14px;padding:11px 2px}}
 .muur .host{position:relative;box-shadow:0 0 0 3px #d9a441,0 2px 5px rgba(0,0,0,.4)}.host span{position:absolute;top:-9px;right:-6px;padding:2px 7px;border-radius:8px;background:#82230f;color:#fff;font:700 11px/1.4 Figtree,Arial,sans-serif;letter-spacing:.5px}
+.std{margin:4px auto 14px;padding:9px 18px;width:fit-content;border-radius:10px;background:#82230f;color:#f6e3b6;font:400 25px/1.25 Rye,Georgia,serif;transform:rotate(-2deg);box-shadow:0 3px 8px rgba(51,25,15,.35)}dd small{display:block;margin-top:4px;font-size:14px;line-height:1.35;font-weight:400}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}.duo .cam{padding:17px 6px}
 .dieren button{all:unset;cursor:pointer;border-radius:6px;overflow:hidden;box-shadow:0 2px 5px rgba(0,0,0,.4)}.dieren button:focus-visible{outline:4px solid #f6e3b6}
 .affiche{display:block;width:100%;height:auto;margin:4px 0 16px;border-radius:6px;box-shadow:0 5px 14px rgba(51,25,15,.35)}
@@ -163,10 +164,12 @@ function begin() {
 }
 function uitnodiging() {
   var een = D.wie.length === 1, f = D.f; keus = [];
+  if (f.kop) zet(el("p", f.kop, "std"));
   zet(el("h2", "Howdy " + D.naam + "!"),
     el("p", "Wij gaan jullie missen! Voordat we ons Amerikaanse avontuur tegemoet rijden, willen we samen met jullie dansen en het glas heffen. Daarom geven we een feestje, American style!"));
   var dl = el("dl"); [["Wanneer", f.datum], ["Hoe laat", f.tijd], ["Waar", f.plek], ["Wat", f.wat], ["Dresscode", f.dress]].forEach(function (r) {
-    var dd = el("dd", r[1]); if (r[0] === "Waar") { dd.appendChild(el("br")); var a = el("a", "Bekijk de route"); a.href = f.kaart; a.target = "_blank"; a.rel = "noopener"; dd.appendChild(a); }
+    var dd = el("dd", r[1]); if (r[0] === "Waar" && !f.kaart) dd.appendChild(el("small", "Zodra we de plek weten, staat hij hier. Bewaar deze link dus!"));
+    if (r[0] === "Waar" && f.kaart) { dd.appendChild(el("br")); var a = el("a", "Bekijk de route"); a.href = f.kaart; a.target = "_blank"; a.rel = "noopener"; dd.appendChild(a); }
     dl.appendChild(el("dt", r[0])); dl.appendChild(dd); });
   aftellen(); zet(dl); if (D.kind) zet(el("p", D.kind));
   zet(el("h2", een ? "Kom je ook?" : "Komen jullie ook?"), el("p", "Laat het weten vóór " + f.voor + ".", "klein"));
