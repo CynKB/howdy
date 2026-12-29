@@ -490,7 +490,7 @@ function aftellen() {
 var VOOR = ["Dusty", "Lucky", "Wild", "Rusty", "Sunny", "Thunder", "Lasso", "Peachy", "Cactus", "Prairie", "Silver", "Rodeo", "Bandana", "Stetson", "Maverick", "Buckaroo", "Texas", "Golden"];
 function som(n) { var h = 34; for (var i = 0; i < n.length; i++) h = (h * 31 + n.charCodeAt(i)) % 99991; return h; }
 /* Zelfde berekening als in de lijst (tabblad Cowboynamen) */
-function cowboy(wie) { var op = [], g = wie.join(""); return wie.map(function (n) { var i = som(n + g) % VOOR.length; while (op.indexOf(i) >= 0) i = (i + 1) % VOOR.length; op.push(i); return VOOR[i] + " " + n.replace(/^(tante|ome|oom|oma|opa)\s+/i, ""); }); }
+function cowboy(wie) { if (D && D.cow && D.cow.length === wie.length) return D.cow; var op = [], g = wie.join(""); return wie.map(function (n) { var i = som(n + g) % VOOR.length; while (op.indexOf(i) >= 0) i = (i + 1) % VOOR.length; op.push(i); return VOOR[i] + " " + n.replace(/^(tante|ome|oom|oma|opa)\s+/i, ""); }); }
 function rij(a) { return a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " & " + a[a.length - 1]; }
 /* Agendaknoppen. Datum en plek komen uit de lijst en staan dus niet in deze openbare code. */
 function agenda() {
