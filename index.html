@@ -1,0 +1,127 @@
+<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow, noarchive"><meta name="referrer" content="no-referrer">
+<title>Howdy! Je bent uitgenodigd</title>
+<meta property="og:type" content="website"><meta property="og:title" content="Howdy! Je bent uitgenodigd 🤠"><meta property="og:description" content="Goodbye Holland, Hello Atlanta. Open je persoonlijke uitnodiging.">
+<meta property="og:image" content="https://cynkb.github.io/howdy/kop.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="384">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤠</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Rye&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#1d355e;color:#33190f;font:17px/1.5 Figtree,Arial,sans-serif}
+main{max-width:520px;margin:0 auto;padding:18px 14px 40px}
+.k{background:#fbf1dc;border-radius:0 0 14px 14px;padding:22px 20px 26px;border:3px solid #d9a441;border-top:0;text-align:center}
+.foto{display:block;width:100%;height:auto;border:3px solid #d9a441;border-bottom:0;border-radius:14px 14px 0 0}
+h1,h2{font-family:Rye,Georgia,serif;font-weight:400;line-height:1.15;margin:0}
+h1{font-size:46px;color:#9b2f1c}h2{font-size:23px;margin-top:8px}
+.hoed{font-size:44px;line-height:1}.voor{font-size:21px;font-weight:700;margin:14px 0 4px}
+p{margin:12px 0}dl{text-align:left;margin:18px 0;padding:14px 0;border-top:2px dashed #d9a441;border-bottom:2px dashed #d9a441;display:grid;grid-template-columns:92px 1fr;gap:7px 10px}
+dt{font-weight:700}dd{margin:0}a{color:#9b2f1c;font-weight:600}
+.p{margin:18px 0 0}.p b{display:block;font-size:19px;margin-bottom:7px}
+button{font:700 17px/1.2 Figtree,Arial,sans-serif;width:100%;min-height:54px;padding:10px 14px;margin:0 0 9px;border-radius:10px;border:2px solid #1d355e;background:#fff;color:#1d355e;cursor:pointer}
+button[aria-pressed=true],button.s{background:#1d355e;color:#fff}button:disabled{opacity:.45;cursor:default}
+button:focus-visible,textarea:focus-visible{outline:3px solid #1f5c99;outline-offset:2px}
+textarea{width:100%;min-height:84px;font:16px Figtree,Arial,sans-serif;padding:10px;border:2px solid #1d355e;border-radius:10px;margin:8px 0;background:#fff}
+audio{display:block;width:100%;margin:0 0 16px}
+details{margin-top:18px;padding-top:12px;border-top:2px dashed #d9a441}summary{cursor:pointer;font-weight:700;padding:10px 0;color:#9b2f1c}
+.ag{display:block;margin:9px 0;padding:13px 14px;border:2px solid #1d355e;border-radius:10px;background:#fff;color:#1d355e;font-weight:700;text-decoration:none}
+.fout{color:#a11;font-weight:700}.klein{font-size:15px}
+</style></head><body><main><img class="foto" id="foto" src="kop.jpg" width="1200" height="384" alt="Howdy! Goodbye Holland, Hello Atlanta, Georgia. A Rodeo to Remember."><div class="k" id="k"></div></main>
+<script>
+var STIL = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
+var D = null, K = document.getElementById("k"), keus = [];
+function el(t, tekst, cls) { var x = document.createElement(t); if (tekst) x.textContent = tekst; if (cls) x.className = cls; return x; }
+function zet() { for (var i = 0; i < arguments.length; i++) K.appendChild(arguments[i]); }
+/* Vragen aan de lijst van de gastvrouw; zonder cookies, dus onafhankelijk van Google-accounts */
+var CODE = new URLSearchParams(location.search).get("g") || "";
+function vraag(a, x) {
+  return fetch("https://script.google.com/macros/s/AKfycbytoAoR0n6zP_MHbEtQ-2IQwwG_RhstfaJsFVovLa6iffDH5CA8luPLl90XL7U80qKsIA/exec", { method: "POST", credentials: "omit", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ a: a, g: CODE, x: x }) })
+    .then(function (r) { return r.json(); }).then(function (j) { if (!j.ok) throw new Error("nee"); return j.r; });
+}
+var google = { script: { run: loper() } };
+function loper(ja, nee) {
+  function doe(a, x) { vraag(a, x).then(function (r) { if (ja) ja(r); }, function (f) { if (nee) nee(f); }); }
+  return { withSuccessHandler: function (f) { return loper(f, nee); }, withFailureHandler: function (f) { return loper(ja, f); },
+    gezien: function () { doe("gezien"); }, liedje: function () { doe("liedje"); }, antwoord: function (c, x) { doe("antwoord", x); }, opmerking: function (c, x) { doe("opmerking", x); }, vraag: function (c, x) { doe("vraag", x); } };
+}
+zet(el("p", "Je uitnodiging wordt geladen..."));
+if (!/^g[0-9a-f]{14}$/.test(CODE)) start(); else laad(2);
+function laad(n) {
+  vraag("info").then(function (r) { D = r; start(); }, function (f) {
+    if (f && f.message === "nee") return start();
+    if (n) return setTimeout(function () { laad(n - 1); }, 1500);
+    K.textContent = ""; var b = el("button", "Probeer opnieuw", "s"); b.onclick = function () { location.reload(); }; zet(el("h2", "Even geen verbinding"), el("p", "Controleer je internet en probeer het nog een keer."), b); });
+}
+function start() { K.textContent = "";
+if (!D) { zet(el("div", "🤠", "hoed"), el("h2", "Deze link klopt niet helemaal"), el("p", "Vraag de gastvrouw of gastheer om een nieuwe link.")); }
+else { if (/^data:image\/jpeg;base64,/.test(D.foto || "")) { var F = document.getElementById("foto"); F.removeAttribute("width"); F.removeAttribute("height"); F.src = D.foto; }
+begin(); setTimeout(function () { google.script.run.gezien(D.code); }, 1200); }
+}
+/* Eerst "Jij hebt post!". Die ene tik opent de uitnodiging en start het lied, want telefoons laten geluid pas toe na een tik. */
+function begin() {
+  var a = el("audio"), muziek = null, open = false, weg = false;
+  a.controls = true; a.setAttribute("aria-label", "Ons lied: Goodbye Holland, Hello Atlanta");
+  function speel(bron) { a.src = bron; var p = a.play(); if (p) p.catch(function () {}); }
+  var b = el("button", "🎵 Open je uitnodiging", "s"); b.type = "button";
+  b.onclick = function () { open = true; if (!weg) speel(muziek || STIL); K.textContent = ""; if (!weg) zet(a); uitnodiging(); scrollTo(0, 0); };
+  zet(el("div", "📬", "hoed"), el("h2", "Howdy " + D.naam + "!"), el("p", (D.wie.length === 1 ? "Jij hebt" : "Jullie hebben") + " post uit Amsterdam! Zet je geluid aan."), b);
+  google.script.run.withSuccessHandler(function (t) {
+    var r = atob(t), u = new Uint8Array(r.length); for (var i = 0; i < r.length; i++) u[i] = r.charCodeAt(i);
+    muziek = URL.createObjectURL(new Blob([u], { type: "audio/mpeg" })); if (open) speel(muziek);
+  }).withFailureHandler(function () { weg = true; a.remove(); }).liedje();
+}
+function uitnodiging() {
+  var een = D.wie.length === 1, f = D.f;
+  zet(el("h2", "Howdy " + D.naam + "!"),
+    el("p", "Wij gaan jullie missen! Voordat we ons Amerikaanse avontuur tegemoet rijden, willen we samen met jullie dansen en het glas heffen. Daarom geven we een feestje, American style!"));
+  var dl = el("dl"); [["Wanneer", f.datum], ["Hoe laat", f.tijd], ["Waar", f.plek], ["Wat", f.wat], ["Dresscode", f.dress]].forEach(function (r) {
+    var dd = el("dd", r[1]); if (r[0] === "Waar") { dd.appendChild(el("br")); var a = el("a", "Bekijk de route"); a.href = f.kaart; a.target = "_blank"; a.rel = "noopener"; dd.appendChild(a); }
+    dl.appendChild(el("dt", r[0])); dl.appendChild(dd); });
+  zet(dl); if (D.kind) zet(el("p", D.kind));
+  zet(el("h2", een ? "Kom je ook?" : "Komen jullie ook?"), el("p", "Laat het weten vóór " + f.voor + ".", "klein"));
+  if (D.eerder) zet(el("p", "Al doorgegeven: " + D.eerder + ". Kies opnieuw als er iets verandert.", "klein"));
+  if (D.eerder && D.eerder.indexOf(": ja") > 0) agenda();
+  var stuur = el("button", "Verstuur ons antwoord", "s"); stuur.type = "button"; stuur.disabled = true;
+  var fout = el("p", "", "fout"); fout.setAttribute("role", "alert");
+  D.wie.forEach(function (n, i) {
+    var v = el("div", "", "p"); v.setAttribute("role", "group"); v.setAttribute("aria-label", n); if (!een) v.appendChild(el("b", n));
+    [["vlees", "🥩 Ik kom en ik eet vlees"], ["vega", "🌽 Ik kom en ik eet vega"], ["nee", "Sorry, ik kan niet. We nemen een andere keer afscheid"]].forEach(function (o) {
+      var b = el("button", o[1]); b.type = "button"; b.setAttribute("aria-pressed", "false");
+      b.onclick = function () { keus[i] = o[0]; [].forEach.call(v.querySelectorAll("button"), function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+        if (een) verstuur(); else stuur.disabled = D.wie.some(function (_, j) { return !keus[j]; }); };
+      v.appendChild(b); });
+    zet(v); });
+  if (!een) zet(stuur); zet(fout); stuur.onclick = verstuur; vraagje();
+  function verstuur() {
+    var alle = [].slice.call(K.querySelectorAll("button")); alle.forEach(function (x) { x.disabled = true; }); fout.textContent = "Even geduld...";
+    google.script.run.withSuccessHandler(bedankt).withFailureHandler(function () { alle.forEach(function (x) { x.disabled = false; }); fout.textContent = "Dat lukte niet. Probeer het nog een keer, of stuur een appje."; }).antwoord(D.code, keus);
+  }
+}
+/* Vraag aan de gastvrouw: komt in haar mail en in de lijst */
+function vraagje() {
+  var d = el("details"), s = el("summary", "❓ Heb je een vraag?"), t = el("textarea"), b = el("button", "Stel je vraag", "s"), m = el("p", "We sturen je het antwoord via WhatsApp.", "klein");
+  t.maxLength = 450; t.setAttribute("aria-label", "Je vraag"); b.type = "button"; m.setAttribute("role", "status");
+  b.onclick = function () { if (!t.value.trim()) { t.focus(); return; } b.disabled = true; b.textContent = "Even geduld...";
+    google.script.run.withSuccessHandler(function () { t.value = ""; b.disabled = false; b.textContent = "Stel nog een vraag"; m.textContent = "Je vraag is binnen! We sturen je het antwoord via WhatsApp."; })
+      .withFailureHandler(function () { b.disabled = false; b.textContent = "Lukte niet, probeer opnieuw"; }).vraag(D.code, t.value.trim()); };
+  [s, t, b, m].forEach(function (x) { d.appendChild(x); }); zet(d);
+}
+function bedankt(ja) {
+  var m = K.querySelector("audio"); [].slice.call(K.childNodes).forEach(function (x) { if (x !== m) x.remove(); }); scrollTo(0, 0);
+  if (!ja) { zet(el("div", "🌵", "hoed"), el("h2", "Wat jammer!"), el("p", "Bedankt voor het doorgeven. We gaan je missen!")); return; }
+  zet(el("div", "🎉", "hoed"), el("h2", "Yeehaw, tot snel!"), el("p", "Je antwoord is binnen. Zijn er allergieën of andere dieetwensen? Zet ze hier neer. Anders ben je klaar."));
+  var t = el("textarea"); t.maxLength = 500; t.setAttribute("aria-label", "Allergieën of dieetwensen"); var b = el("button", "Verstuur", "s"); b.type = "button";
+  b.onclick = function () { if (!t.value.trim()) return; b.disabled = true;
+    google.script.run.withSuccessHandler(function () { t.remove(); b.replaceWith(el("p", "Genoteerd, dank je wel!", "voor")); }).withFailureHandler(function () { b.disabled = false; b.textContent = "Lukte niet, probeer opnieuw"; }).opmerking(D.code, t.value); };
+  zet(t, b, el("h2", "Zet het in je agenda")); agenda();
+}
+/* Agendaknoppen. Datum en plek komen uit de lijst en staan dus niet in deze openbare code. */
+function agenda() {
+  var f = D.f, t = f.agenda; if (!t) return;
+  var titel = f.titel, tekst = f.tijd + ". Dresscode: " + f.dress + ".";
+  var g = el("a", "📅 Zet in Google Agenda", "ag"), i = el("a", "📅 Zet in Apple of Outlook", "ag");
+  g.href = "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(titel) + "&dates=" + t[0] + "/" + t[1] + "&location=" + encodeURIComponent(f.plek) + "&details=" + encodeURIComponent(tekst);
+  g.target = "_blank"; g.rel = "noopener noreferrer";
+  function e(x) { return x.replace(/([\\,;])/g, "\\$1"); }
+  var ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Howdy//NL", "BEGIN:VEVENT", "UID:howdy-" + t[0] + "@feest", "DTSTAMP:" + t[0], "DTSTART:" + t[0], "DTEND:" + t[1], "SUMMARY:" + e(titel), "LOCATION:" + e(f.plek), "DESCRIPTION:" + e(tekst), "END:VEVENT", "END:VCALENDAR", ""].join("\r\n");
+  i.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" })); i.download = "howdy.ics";
+  zet(g, i);
+}
+</script></body></html>
