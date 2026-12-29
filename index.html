@@ -74,6 +74,10 @@ figure{margin:0}
 .promo{margin:4px 0 18px;padding:14px 16px;border:2px dashed #b97a17;border-radius:12px;background:#f6e3b6;text-align:center;line-height:1.45}.promo b{display:block;margin-bottom:4px;font:400 20px/1.25 Rye,Georgia,serif;color:#82230f}
 .rek figure{cursor:pointer;position:relative}.rek figure[aria-pressed=true]{border-color:#82230f;box-shadow:0 0 0 3px #82230f}.rek figure[aria-pressed=true]::after{content:"✓";position:absolute;top:8px;right:8px;width:34px;height:34px;border-radius:50%;background:#82230f;color:#fff;font:700 20px/34px Figtree,Arial,sans-serif;text-align:center}.rek figure:focus-visible{outline:3px solid #1f5c99;outline-offset:3px}
 .meter{height:20px;margin:16px 0 8px;border:2px solid #6f3b18;border-radius:12px;background:#fffaf0;overflow:hidden}.meter i{display:block;width:0;height:100%;background:linear-gradient(90deg,#e3ab48,#82230f);transition:width .4s}.stand{text-align:center;font-weight:700}
+.kaart{display:grid;grid-template-columns:116px 1fr;gap:14px;align-items:center;margin:0 0 14px;padding:12px;border:2px dashed #b97a17;border-radius:12px;background:#fffaf0}.kaart.af{border-style:solid;border-color:#d9a441}
+.kaart figure{padding:6px 7px 8px;border:2px solid #5a2f16;border-radius:3px;background:#f0d9a3;box-shadow:0 3px 7px rgba(51,25,15,.3);transform:rotate(-1.5deg)}.kaart figure b{display:block;font:400 17px/1.3 Rye,Georgia,serif;color:#4a2410}.kaart img{display:block;width:100%;aspect-ratio:1}.kaart figcaption{margin-top:5px;font:400 12.5px/1.2 Rye,Georgia,serif;color:#82230f;overflow-wrap:anywhere}
+.kaart .agt{margin:0}.kaart .klein{margin:2px 0 8px;line-height:1.35}.stapel .cam{margin:0 0 9px;padding:12px 6px}.stapel .cam:last-child{margin-bottom:4px}
+@media(max-width:359px){.kaart{grid-template-columns:92px 1fr;gap:10px;padding:9px}.stapel .cam{font-size:14px;padding:11px 2px}}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}.duo .cam{padding:17px 6px}
 .dieren button{all:unset;cursor:pointer;border-radius:6px;overflow:hidden;box-shadow:0 2px 5px rgba(0,0,0,.4)}.dieren button:focus-visible{outline:4px solid #f6e3b6}
 .affiche{display:block;width:100%;height:auto;margin:4px 0 16px;border-radius:6px;box-shadow:0 5px 14px rgba(51,25,15,.35)}
@@ -282,17 +286,21 @@ function kijker() {
     .then(function () { return Promise.all([faceapi.nets.tinyFaceDetector.loadFromUri("./"), faceapi.nets.faceLandmark68TinyNet.loadFromUri("./"), plaatje("acc-hoed.webp"), plaatje("acc-sjaal.webp")]); }).then(function (r) { ACC.hoed = r[2]; ACC.sjaal = r[3]; }).catch(function (f) { KIJKER = null; throw f; }));
 }
 function selfie(vak, komt) {
-  vak.textContent = ""; var naam = cowboy(D.wie), m = el("p", "", "klein"), lijst = el("div"), vakken = {}; D.posters = D.posters || []; m.setAttribute("role", "status");
+  vak.textContent = ""; var naam = cowboy(D.wie), m = el("p", "", "klein"), lijst = el("div"), vakken = {}; D.posters = D.posters || []; D.eigen = D.eigen || {}; m.setAttribute("role", "status");
   vak.appendChild(el("p", "Maak een selfie of kies een dier met cowboyhoed. Zet een hoed, snor of gouden tand op en deel je poster. Daarna gaat de Sheriff-muur open en zie je wie er nog meer komen!"));
-  if (komt.length > 1) vak.appendChild(el("p", "Maak ze één voor één, of open de link op je eigen telefoon.", "klein"));
+  if (komt.length > 1) vak.appendChild(el("p", "Iedereen maakt een eigen poster. Doe het om de beurt, of open de link op je eigen telefoon.", "klein"));
   vak.appendChild(lijst); rijen();
   function rijen() {
     lijst.textContent = "";
     komt.forEach(function (n) {
       var i = D.wie.indexOf(n), al = D.posters.indexOf(i) >= 0, blokje = el("div"), rij = el("div", "", "duo"), l = el("label", al ? "📸 Nieuwe selfie" : "📸 Selfie", "ag cam"), z = el("button", al ? "🐴 Ander dier" : "🐴 Kies een dier", "ag cam"), f = el("input"); vakken[i] = blokje;
-      if (komt.length > 1) blokje.appendChild(el("p", al ? n + " ✅" : n, "agt")); else if (al) blokje.appendChild(el("p", "Je poster is klaar ✅", "agt"));
+      if (komt.length > 1) {
+        var fg = el("figure"), ft = el("img"), eigen = /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(D.eigen[i] || ""); ft.src = eigen ? D.eigen[i] : "nep.jpg"; ft.alt = eigen ? "Foto van " + n : "Nog geen foto van " + n;
+        fg.appendChild(el("b", "WANTED")); fg.appendChild(ft); fg.appendChild(el("figcaption", naam[i])); blokje.className = al ? "kaart af" : "kaart"; blokje.appendChild(fg);
+        var tk = el("div"); tk.appendChild(el("p", n, "agt")); tk.appendChild(el("p", al ? (eigen ? "✅ Poster is klaar" : "✅ Klaar, zonder foto op de muur") : "Nog geen foto. Jij bent aan de beurt!", "klein")); blokje.appendChild(tk); rij.className = "stapel"; tk.appendChild(rij);
+      } else if (al) blokje.appendChild(el("p", "Je poster is klaar ✅", "agt"));
       z.type = "button"; z.onclick = function () { dieren(i); }; f.type = "file"; f.accept = "image/*"; f.setAttribute("capture", "user");
-      f.setAttribute("aria-label", "Selfie van " + n); z.setAttribute("aria-label", "Kies een dier voor " + n); l.appendChild(f); rij.appendChild(l); rij.appendChild(z); blokje.appendChild(rij); lijst.appendChild(blokje);
+      f.setAttribute("aria-label", "Selfie van " + n); z.setAttribute("aria-label", "Kies een dier voor " + n); l.appendChild(f); rij.appendChild(l); rij.appendChild(z); if (komt.length < 2) blokje.appendChild(rij); lijst.appendChild(blokje);
       f.onchange = function () { var b = f.files && f.files[0]; f.value = ""; if (b) maak(b, i); };
     });
     if (D.posters.length) lijst.appendChild(el("p", "Foto veranderen? Maak gewoon een nieuwe, die vervangt de oude.", "klein"));
@@ -341,7 +349,7 @@ function selfie(vak, komt) {
       });
       var l = el("label", "", "vink"), v = el("input"), o = el("button", "Bewaar en open de Sheriff-muur"); v.type = "checkbox"; l.appendChild(v); l.appendChild(el("span", "Zet mijn foto op de Sheriff-muur. Alleen gasten met een uitnodiging zien hem. Kind op de foto? Dan kiest een ouder.")); o.type = "button";
       o.onclick = function () { o.disabled = true; o.textContent = "Even geduld..."; var t = el("canvas"), x = t.getContext("2d"); t.width = t.height = 240; x.scale(240 / 560, 240 / 560); x.drawImage(foto, 0, 0, 560, 560); versier(x, foto.punten, aan);
-        google.script.run.withSuccessHandler(function () { if (D.posters.indexOf(i) < 0) D.posters.push(i); rijen(); [l, bar, hint, kop].forEach(function (y) { y.remove(); }); volgende(b); toonMuur(uit, o); }).withFailureHandler(function () { o.disabled = false; o.textContent = "Lukte niet, probeer opnieuw"; }).selfie({ i: i, foto: dier || v.checked ? t.toDataURL("image/jpeg", .72) : "" }); };
+        google.script.run.withSuccessHandler(function () { if (D.posters.indexOf(i) < 0) D.posters.push(i); D.eigen[i] = t.toDataURL("image/jpeg", .72); rijen(); [l, bar, hint, kop].forEach(function (y) { y.remove(); }); volgende(b); toonMuur(uit, o); }).withFailureHandler(function () { o.disabled = false; o.textContent = "Lukte niet, probeer opnieuw"; }).selfie({ i: i, foto: dier || v.checked ? t.toDataURL("image/jpeg", .72) : "" }); };
       var kop = el("p", "Maak je look af:", "agt");
       uit.textContent = ""; (dier ? [im, b, o] : [im, kop, bar, hint, b, l, o]).forEach(function (x) { uit.appendChild(x); });
     });
@@ -357,7 +365,7 @@ function selfie(vak, komt) {
       o.remove(); var h = el("p", "De Sheriff-muur", "agt"), t = el("p", r.length === 1 ? "Je bent de eerste sheriff!" : r.length + " sheriffs komen naar de rodeo", "klein"), w = el("div", "", "muur"), eigen = false;
       r.forEach(function (x) { var f = el("figure"), ok = /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(x.f || ""); if (ok) { var im = el("img"); im.src = x.f; im.alt = ""; f.appendChild(im); if (naam.indexOf(x.n) >= 0) eigen = true; } else f.appendChild(el("div", "★", "leegster")); f.appendChild(el("figcaption", x.n)); w.appendChild(f); });
       [h, t, w].forEach(function (x) { plek.appendChild(x); });
-      if (eigen) { var weg = el("button", komt.length > 1 ? "Haal onze foto's van de muur" : "Haal mijn foto van de muur", "lnk"); weg.type = "button"; weg.onclick = function () { weg.disabled = true; google.script.run.withSuccessHandler(function () { [h, t, w, weg].forEach(function (x) { x.remove(); }); plek.appendChild(el("p", "Je foto is van de muur gehaald.", "klein")); knopMuur(plek); }).withFailureHandler(function () { weg.disabled = false; weg.textContent = "Lukte niet, probeer opnieuw"; }).vanmuur(); }; plek.appendChild(weg); }
+      if (eigen) { var weg = el("button", komt.length > 1 ? "Haal onze foto's van de muur" : "Haal mijn foto van de muur", "lnk"); weg.type = "button"; weg.onclick = function () { weg.disabled = true; google.script.run.withSuccessHandler(function () { D.eigen = {}; rijen(); [h, t, w, weg].forEach(function (x) { x.remove(); }); plek.appendChild(el("p", "Je foto is van de muur gehaald.", "klein")); knopMuur(plek); }).withFailureHandler(function () { weg.disabled = false; weg.textContent = "Lukte niet, probeer opnieuw"; }).vanmuur(); }; plek.appendChild(weg); }
     }).withFailureHandler(function () { o.disabled = false; o.textContent = "Lukte niet, probeer opnieuw"; }).muur();
   }
 }
