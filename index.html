@@ -230,10 +230,10 @@ function badges(komt) {
   });
   zet(d);
 }
-/* Rinkelende sporen bij elke knop; stil zodra iemand het lied op pauze zet */
+/* Rinkelende sporen bij elke knop, ook als het lied uit staat */
 var GELUID = null;
 document.addEventListener("click", function (e) {
-  var k = e.target.closest && e.target.closest("button,.ag,summary"), a = K.querySelector("audio"); if (!k || k.disabled || (a && a.paused && a.currentTime > 0)) return;
+  var k = e.target.closest && e.target.closest("button,.ag,summary"); if (!k || k.disabled) return;
   try {
     GELUID = GELUID || new (window.AudioContext || window.webkitAudioContext)(); if (GELUID.state === "suspended") GELUID.resume();
     var t = GELUID.currentTime + .01; [0, .075, .17, .29].forEach(function (w, n) { [3150, 4730, 6920].forEach(function (hz, m) {
