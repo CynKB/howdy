@@ -42,6 +42,25 @@ button.s:disabled::after{border-color:#a98a5c}
 textarea{border-color:#6b3a1e;background:#fffaf0;border-radius:12px;margin-bottom:12px}
 summary{font:400 18px/1.3 Rye,Georgia,serif}
 @media (prefers-reduced-motion:reduce){button,.ag{transition:none}}
+/* Saloondeuren */
+.saloon{position:fixed;inset:0;z-index:9;pointer-events:none;perspective:1100px;overflow:hidden;animation:uit .35s 3.05s forwards}
+.saloon i{position:absolute;top:0;bottom:0;width:50.2%;border:14px solid #5a2f16;box-sizing:border-box;background:repeating-linear-gradient(#9a5a2c 0 5px,#7d431d 5px 25px,#4a2410 25px 30px);box-shadow:inset 0 0 0 3px #3a1b0b,inset 0 0 40px rgba(30,12,4,.55)}
+.saloon i:first-child{left:0;transform-origin:left;animation:deurl 2.7s .45s cubic-bezier(.3,.1,.3,1) forwards}
+.saloon i:last-child{right:0;transform-origin:right;animation:deurr 2.7s .45s cubic-bezier(.3,.1,.3,1) forwards}
+.saloon i::before{content:"";position:absolute;left:-2px;right:-2px;top:44%;height:74px;background:linear-gradient(#7a4220,#54290f);border-top:3px solid #3a1b0b;border-bottom:3px solid #3a1b0b}
+.saloon i::after{content:"\2605";position:absolute;top:44%;height:80px;font:54px/80px Georgia,serif;color:#e3ab48;text-shadow:0 2px 0 #3a1b0b;left:0;right:0;text-align:center}
+@keyframes deurl{0%{transform:rotateY(0)}48%{transform:rotateY(-104deg)}66%{transform:rotateY(-74deg)}82%{transform:rotateY(-98deg)}100%{transform:rotateY(-91deg)}}
+@keyframes deurr{0%{transform:rotateY(0)}48%{transform:rotateY(104deg)}66%{transform:rotateY(74deg)}82%{transform:rotateY(98deg)}100%{transform:rotateY(91deg)}}
+@keyframes uit{to{opacity:0}}
+.vliegt{position:fixed;inset:0;z-index:8;width:100%;height:100%;pointer-events:none}
+.tumble{position:fixed;left:0;bottom:24px;width:92px;height:92px;z-index:8;pointer-events:none;animation:rol 5.5s linear forwards}
+.tumble svg{width:100%;height:100%;display:block;animation:hup .69s ease-out infinite alternate}
+.tumble svg g{transform-origin:50px 50px;animation:draai 1.3s linear infinite}
+@keyframes rol{from{transform:translateX(-110px)}to{transform:translateX(105vw)}}
+@keyframes hup{to{transform:translateY(-26px)}}
+@keyframes draai{to{transform:rotate(360deg)}}
+.tel{display:inline-block;margin:4px 0 2px;padding:7px 16px;border:2px solid #d9a441;border-radius:99px;background:#1d355e;color:#fff3d6;font:400 16px/1.3 Rye,Georgia,serif}
+.poster{display:block;width:100%;height:auto;margin:14px 0 12px;border-radius:6px;box-shadow:0 5px 14px rgba(51,25,15,.35)}
 </style></head><body><main><img class="foto" id="foto" src="kop.jpg" width="1200" height="384" alt="Howdy! Goodbye Holland, Hello Atlanta, Georgia. A Rodeo to Remember."><div class="k" id="k"></div></main>
 <script>
 var STIL = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
@@ -79,7 +98,7 @@ function begin() {
   a.controls = true; a.setAttribute("aria-label", "Ons lied: Goodbye Holland, Hello Atlanta");
   function speel(bron) { a.src = bron; var p = a.play(); if (p) p.catch(function () {}); }
   var b = el("button", "🤠 Open je uitnodiging", "s"); b.type = "button";
-  b.onclick = function () { open = true; if (!weg) speel(muziek || STIL); K.textContent = ""; if (!weg) zet(a); uitnodiging(); scrollTo(0, 0); };
+  b.onclick = function () { open = true; deuren(); if (!weg) speel(muziek || STIL); K.textContent = ""; if (!weg) zet(a); uitnodiging(); scrollTo(0, 0); };
   zet(el("div", "📬", "hoed"), el("h2", "Howdy " + D.naam + "!"), el("p", (D.wie.length === 1 ? "Jij hebt" : "Jullie hebben") + " post uit Amsterdam! Zet je geluid aan."), b);
   google.script.run.withSuccessHandler(function (t) {
     var r = atob(t), u = new Uint8Array(r.length); for (var i = 0; i < r.length; i++) u[i] = r.charCodeAt(i);
@@ -93,7 +112,7 @@ function uitnodiging() {
   var dl = el("dl"); [["Wanneer", f.datum], ["Hoe laat", f.tijd], ["Waar", f.plek], ["Wat", f.wat], ["Dresscode", f.dress]].forEach(function (r) {
     var dd = el("dd", r[1]); if (r[0] === "Waar") { dd.appendChild(el("br")); var a = el("a", "Bekijk de route"); a.href = f.kaart; a.target = "_blank"; a.rel = "noopener"; dd.appendChild(a); }
     dl.appendChild(el("dt", r[0])); dl.appendChild(dd); });
-  zet(dl); if (D.kind) zet(el("p", D.kind));
+  aftellen(); zet(dl); if (D.kind) zet(el("p", D.kind));
   zet(el("h2", een ? "Kom je ook?" : "Komen jullie ook?"), el("p", "Laat het weten vóór " + f.voor + ".", "klein"));
   if (D.eerder) zet(el("p", "Al doorgegeven: " + D.eerder + ". Kies opnieuw als er iets verandert.", "klein"));
   var stuur = el("button", "Verstuur ons antwoord", "s"); stuur.type = "button"; stuur.disabled = true;
@@ -106,7 +125,11 @@ function uitnodiging() {
         if (een) verstuur(); else stuur.disabled = D.wie.some(function (_, j) { return !keus[j]; }); };
       v.appendChild(b); });
     zet(v); });
-  if (!een) zet(stuur); zet(fout); stuur.onclick = verstuur; if (D.eerder && D.eerder.indexOf(": ja") > 0) agenda(); vraagje();
+  if (!een) zet(stuur); zet(fout); stuur.onclick = verstuur;
+  if (D.eerder && D.eerder.indexOf(": ja") > 0) { agenda();
+    var ja = D.wie.filter(function (n) { return ("; " + D.eerder).indexOf("; " + n + ": ja") >= 0; });
+    if (ja.length) { var pb = el("button", ja.length > 1 ? "🤠 Bekijk jullie WANTED-poster" : "🤠 Bekijk je WANTED-poster"); pb.type = "button"; pb.style.marginTop = "14px"; var plek = el("div"); pb.onclick = function () { pb.remove(); poster(ja, plek); }; zet(pb, plek); } }
+  vraagje();
   function verstuur() {
     var alle = [].slice.call(K.querySelectorAll("button")); alle.forEach(function (x) { x.disabled = true; }); fout.textContent = "Even geduld...";
     google.script.run.withSuccessHandler(bedankt).withFailureHandler(function () { alle.forEach(function (x) { x.disabled = false; }); fout.textContent = "Dat lukte niet. Probeer het nog een keer, of stuur een appje."; }).antwoord(D.code, keus);
@@ -123,12 +146,75 @@ function vraagje() {
 }
 function bedankt(ja) {
   var m = K.querySelector("audio"); [].slice.call(K.childNodes).forEach(function (x) { if (x !== m) x.remove(); }); scrollTo(0, 0);
-  if (!ja) { zet(el("div", "🌵", "hoed"), el("h2", "Wat jammer!"), el("p", "Bedankt voor het doorgeven. We gaan je missen!")); return; }
-  zet(el("div", "🎉", "hoed"), el("h2", "Yeehaw, tot snel!"), el("p", "Je antwoord is binnen. Zijn er allergieën of andere dieetwensen? Zet ze hier neer. Anders ben je klaar."));
+  if (!ja) { tumbleweed(); zet(el("div", "🌵", "hoed"), el("h2", "Wat jammer!"), el("p", "Bedankt voor het doorgeven. We gaan je missen!")); return; }
+  confetti(); zet(el("div", "🎉", "hoed"), el("h2", "Yeehaw, tot snel!"), el("p", "Je antwoord is binnen. Zijn er allergieën of andere dieetwensen? Zet ze hier neer. Anders ben je klaar."));
   var t = el("textarea"); t.maxLength = 500; t.setAttribute("aria-label", "Allergieën of dieetwensen"); var b = el("button", "Verstuur", "s"); b.type = "button";
   b.onclick = function () { if (!t.value.trim()) return; b.disabled = true;
     google.script.run.withSuccessHandler(function () { t.remove(); b.replaceWith(el("p", "Genoteerd, dank je wel!", "voor")); }).withFailureHandler(function () { b.disabled = false; b.textContent = "Lukte niet, probeer opnieuw"; }).opmerking(D.code, t.value); };
-  zet(t, b); agenda();
+  zet(t, b); poster(D.wie.filter(function (_, i) { return keus[i] !== "nee"; })); agenda();
+}
+/* ---- Extra's: saloondeuren, confetti, tumbleweed, aftelklok, cowboynamen en poster ---- */
+var RUSTIG = window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches;
+function deuren() {
+  if (RUSTIG) return; var d = el("div", "", "saloon"); d.setAttribute("aria-hidden", "true"); d.appendChild(el("i")); d.appendChild(el("i"));
+  document.body.appendChild(d); setTimeout(function () { d.remove(); }, 3500);
+}
+function confetti() {
+  if (RUSTIG) return; var c = el("canvas", "", "vliegt"), x = c.getContext("2d"), r = Math.min(window.devicePixelRatio || 1, 2), B = innerWidth, H = innerHeight, t0 = null, wat = ["⭐", "🍑", "🤠", "★", "★", "★"], kl = ["#e3ab48", "#a83a22", "#1d355e"], st = [];
+  c.width = B * r; c.height = H * r; x.scale(r, r); x.textAlign = "center"; x.textBaseline = "middle"; c.setAttribute("aria-hidden", "true");
+  for (var i = 0; i < 80; i++) st.push({ x: Math.random() * B, y: -30 - Math.random() * H * .9, v: 170 + Math.random() * 190, z: 16 + Math.random() * 18, w: Math.random() * 6, d: (Math.random() - .5) * 5, t: wat[i % wat.length], k: kl[i % 3] });
+  document.body.appendChild(c);
+  requestAnimationFrame(function teken(t) {
+    if (t0 === null) t0 = t; var s = (t - t0) / 1000; x.clearRect(0, 0, B, H);
+    if (s > 6.5) { c.remove(); return; }
+    st.forEach(function (p) { var y = p.y + p.v * s; if (y < -30 || y > H + 30) return; x.save(); x.translate(p.x + Math.sin(p.w + s * 2) * 22, y); x.rotate(p.w + p.d * s); x.font = p.z + "px Georgia,serif"; x.fillStyle = p.k; x.fillText(p.t, 0, 0); x.restore(); });
+    requestAnimationFrame(teken);
+  });
+}
+function tumbleweed() {
+  if (RUSTIG) return; var d = el("div", "", "tumble"), p = ""; d.setAttribute("aria-hidden", "true");
+  for (var i = 0; i < 16; i++) p += '<ellipse cx="50" cy="50" rx="' + (44 - i % 4 * 5) + '" ry="' + (14 + i * 7 % 28) + '" transform="rotate(' + i * 23 + ' 50 50)"/>';
+  d.innerHTML = '<svg viewBox="0 0 100 100"><g fill="none" stroke="#8a5a2b" stroke-width="2.2">' + p + "</g></svg>";
+  document.body.appendChild(d); setTimeout(function () { d.remove(); }, 5600);
+}
+function aftellen() {
+  var t = D.f.agenda; if (!t) return; var a = t[0], feest = Date.UTC(+a.slice(0, 4), a.slice(4, 6) - 1, +a.slice(6, 8)), nu = new Date(), n = Math.round((feest - Date.UTC(nu.getFullYear(), nu.getMonth(), nu.getDate())) / 864e5);
+  if (n >= 0) zet(el("div", n > 1 ? "Nog " + n + " dagen tot de rodeo" : n ? "Morgen is de rodeo!" : "Vandaag is de rodeo!", "tel"));
+}
+var VOOR = ["Dusty", "Lucky", "Wild", "Rusty", "Sunny", "Thunder", "Lasso", "Peachy", "Cactus", "Prairie", "Silver", "Rodeo", "Bandana", "Stetson", "Maverick", "Buckaroo", "Texas", "Golden"];
+var DAAD = ["linedancen zonder vergunning", "te hard yeehaw roepen", "het veroveren van de dansvloer", "het smokkelen van perziken", "het dragen van te grote hoeden", "dansen tot na de laatste dans"];
+function som(n) { var h = 7; for (var i = 0; i < n.length; i++) h = (h * 31 + n.charCodeAt(i)) % 99991; return h; }
+/* Elke naam krijgt altijd dezelfde cowboynaam; binnen een groep nooit twee keer hetzelfde voorvoegsel */
+function cowboy(wie) { var op = []; return wie.map(function (n) { n = n.replace(/^(tante|ome|oom|oma|opa)\s+/i, ""); var i = som(n) % VOOR.length; while (op.indexOf(i) >= 0) i = (i + 1) % VOOR.length; op.push(i); return VOOR[i] + " " + n; }); }
+function rij(a) { return a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " & " + a[a.length - 1]; }
+function poster(wie, plek) {
+  if (!wie.length) return; plek = plek || K; var vak = el("div"); plek.appendChild(vak);
+  var namen = cowboy(wie), een = wie.length === 1;
+  vak.appendChild(el("p", een ? "Jouw cowboynaam" : "Jullie cowboynamen", "agt")); vak.appendChild(el("p", rij(namen), "voor"));
+  var laden = document.fonts && document.fonts.load ? Promise.all([document.fonts.load("80px Rye"), document.fonts.load("700 40px Figtree")]).catch(function () {}) : Promise.resolve();
+  laden.then(function () {
+    var c = el("canvas"), x = c.getContext("2d"), W = 1080, H = 1350, i; c.width = W; c.height = H;
+    var g = x.createRadialGradient(W / 2, H / 2, 200, W / 2, H / 2, 900); g.addColorStop(0, "#f6e3b6"); g.addColorStop(1, "#c99a55"); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    for (i = 0; i < 700; i++) { x.fillStyle = "rgba(90,47,22," + (Math.random() * .09) + ")"; x.beginPath(); x.arc(Math.random() * W, Math.random() * H, Math.random() * 6, 0, 7); x.fill(); }
+    x.strokeStyle = "#5a2f16"; x.lineWidth = 10; x.strokeRect(38, 38, W - 76, H - 76); x.lineWidth = 3; x.strokeRect(58, 58, W - 116, H - 116);
+    x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = "#4a2410";
+    function regel(t, y, m, f, br) { do { x.font = f.replace("#", m); m -= 2; } while (x.measureText(t).width > (br || 900) && m > 20); x.fillText(t, W / 2, y); }
+    regel("WANTED", 190, 210, "#px Rye,Georgia,serif"); regel("GEZOCHT VOOR DE RODEO", 325, 52, "#px Rye,Georgia,serif");
+    x.fillStyle = "#1d355e"; x.fillRect(170, 385, W - 340, 400); x.strokeStyle = "#d9a441"; x.lineWidth = 8; x.strokeRect(170, 385, W - 340, 400);
+    x.fillStyle = "#e3ab48"; [[230, 445], [850, 445], [230, 727], [850, 727]].forEach(function (p) { x.font = "56px Georgia,serif"; x.fillText("★", p[0], p[1]); });
+    var n = namen.length, z = Math.min(250, 600 / n); x.font = z + "px serif"; for (i = 0; i < n; i++) x.fillText("🤠", W / 2 + (i - (n - 1) / 2) * z * 1.12, 595);
+    x.fillStyle = "#82230f"; var rg = [], per = n > 2 ? 2 : 1; for (i = 0; i < n; i += per) rg.push(namen.slice(i, i + per).join(" & "));
+    if (rg.length > 3) { rg = []; for (i = 0; i < n; i += 3) rg.push(namen.slice(i, i + 3).join(" & ")); }
+    var h = rg.length > 2 ? 66 : 88, y0 = 905 - (rg.length - 1) * h / 2; rg.forEach(function (t, j) { regel(t, y0 + j * h, h - 6, "#px Rye,Georgia,serif", 920); });
+    x.fillStyle = "#4a2410"; regel("Gezocht wegens", 1035, 40, "700 #px Figtree,Arial,sans-serif"); regel(DAAD[som(wie.join("")) % DAAD.length], 1095, 54, "#px Rye,Georgia,serif");
+    x.fillRect(240, 1147, W - 480, 4); regel("BELONING", 1192, 42, "#px Rye,Georgia,serif"); regel("Eeuwige roem op de dansvloer", 1248, 44, "700 #px Figtree,Arial,sans-serif");
+    var url = c.toDataURL("image/jpeg", .88), im = el("img", "", "poster"); im.src = url; im.alt = "WANTED-poster van " + rij(namen); vak.appendChild(im);
+    var by = atob(url.split(",")[1]), u = new Uint8Array(by.length); for (i = 0; i < by.length; i++) u[i] = by.charCodeAt(i);
+    var f = null; try { f = new File([u], "wanted.jpg", { type: "image/jpeg" }); } catch (e) {}
+    var b = el("button", een ? "Deel je poster" : "Deel jullie poster"); b.type = "button";
+    b.onclick = function () { if (f && navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f] }).catch(function () {}); return; } var a = el("a"); a.href = url; a.download = "wanted.jpg"; document.body.appendChild(a); a.click(); a.remove(); };
+    vak.appendChild(b);
+  });
 }
 /* Agendaknoppen. Datum en plek komen uit de lijst en staan dus niet in deze openbare code. */
 function agenda() {
