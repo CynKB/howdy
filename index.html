@@ -294,13 +294,13 @@ function selfie(vak, komt) {
     lijst.textContent = "";
     komt.forEach(function (n) {
       var i = D.wie.indexOf(n), al = D.posters.indexOf(i) >= 0, blokje = el("div"), rij = el("div", "", "duo"), l = el("label", al ? "📸 Nieuwe selfie" : "📸 Selfie", "ag cam"), z = el("button", al ? "🐴 Ander dier" : "🐴 Kies een dier", "ag cam"), f = el("input"); vakken[i] = blokje;
-      if (komt.length > 1) {
+      {
         var fg = el("figure"), ft = el("img"), eigen = /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(D.eigen[i] || ""); ft.src = eigen ? D.eigen[i] : "nep.jpg"; ft.alt = eigen ? "Foto van " + n : "Nog geen foto van " + n;
         fg.appendChild(el("b", "WANTED")); fg.appendChild(ft); fg.appendChild(el("figcaption", naam[i])); blokje.className = al ? "kaart af" : "kaart"; blokje.appendChild(fg);
-        var tk = el("div"); tk.appendChild(el("p", n, "agt")); tk.appendChild(el("p", al ? (eigen ? "✅ Poster is klaar" : "✅ Klaar, zonder foto op de muur") : "Nog geen foto. Jij bent aan de beurt!", "klein")); blokje.appendChild(tk); rij.className = "stapel"; tk.appendChild(rij);
-      } else if (al) blokje.appendChild(el("p", "Je poster is klaar ✅", "agt"));
+        var tk = el("div"); tk.appendChild(el("p", n, "agt")); tk.appendChild(el("p", al ? (eigen ? "✅ Poster is klaar" : "✅ Klaar, zonder foto op de muur") : komt.length > 1 ? "Nog geen foto. Jij bent aan de beurt!" : "Nog geen foto. Maak je poster!", "klein")); blokje.appendChild(tk); rij.className = "stapel"; tk.appendChild(rij);
+      }
       z.type = "button"; z.onclick = function () { dieren(i); }; f.type = "file"; f.accept = "image/*"; f.setAttribute("capture", "user");
-      f.setAttribute("aria-label", "Selfie van " + n); z.setAttribute("aria-label", "Kies een dier voor " + n); l.appendChild(f); rij.appendChild(l); rij.appendChild(z); if (komt.length < 2) blokje.appendChild(rij); lijst.appendChild(blokje);
+      f.setAttribute("aria-label", "Selfie van " + n); z.setAttribute("aria-label", "Kies een dier voor " + n); l.appendChild(f); rij.appendChild(l); rij.appendChild(z); lijst.appendChild(blokje);
       f.onchange = function () { var b = f.files && f.files[0]; f.value = ""; if (b) maak(b, i); };
     });
     if (D.posters.length) lijst.appendChild(el("p", "Foto veranderen? Maak gewoon een nieuwe, die vervangt de oude.", "klein"));
