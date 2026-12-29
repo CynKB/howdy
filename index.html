@@ -71,6 +71,7 @@ figure{margin:0}
 .acc{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}
 .acc button{margin:0;padding:13px 6px;border:2px solid #6f3b18;border-radius:10px;background:#fffaf0;color:#33190f;font:700 16px Figtree,Arial,sans-serif;box-shadow:none;cursor:pointer}
 .acc button::before,.acc button::after{display:none}.acc button[aria-pressed=true]{background:#1d355e;border-color:#1d355e;color:#fff}
+.promo{margin:4px 0 18px;padding:14px 16px;border:2px dashed #b97a17;border-radius:12px;background:#f6e3b6;text-align:center;line-height:1.45}.promo b{display:block;margin-bottom:4px;font:400 20px/1.25 Rye,Georgia,serif;color:#82230f}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}.duo .cam{padding:17px 6px}
 .dieren button{all:unset;cursor:pointer;border-radius:6px;overflow:hidden;box-shadow:0 2px 5px rgba(0,0,0,.4)}.dieren button:focus-visible{outline:4px solid #f6e3b6}
 .affiche{display:block;width:100%;height:auto;margin:4px 0 16px;border-radius:6px;box-shadow:0 5px 14px rgba(51,25,15,.35)}
@@ -162,6 +163,7 @@ function uitnodiging() {
     dl.appendChild(el("dt", r[0])); dl.appendChild(dd); });
   aftellen(); zet(dl); if (D.kind) zet(el("p", D.kind));
   zet(el("h2", een ? "Kom je ook?" : "Komen jullie ook?"), el("p", "Laat het weten vóór " + f.voor + ".", "klein"));
+  if (!D.eerder) { var pr = el("div", "", "promo"); pr.appendChild(el("b", een ? "⭐ Zeg ja en word sheriff!" : "⭐ Zeg ja en word sheriffs!")); pr.appendChild(el("span", een ? "Maak je eigen WANTED-poster en ontdek op de Sheriff-muur wie er nog meer komen. Jouw cowboynaam komt er ook op." : "Maak jullie eigen WANTED-poster en ontdek op de Sheriff-muur wie er nog meer komen. Jullie cowboynamen komen er ook op.")); zet(pr); }
   if (D.eerder) zet(el("p", "Al doorgegeven: " + D.eerder + ". Kies opnieuw als er iets verandert.", "klein"));
   var stuur = el("button", "Verstuur ons antwoord", "s"); stuur.type = "button"; stuur.disabled = true; stuur.addEventListener("click", function () { tril(220); });
   var fout = el("p", "", "fout"); fout.setAttribute("role", "alert");
@@ -211,15 +213,17 @@ function klaar(terug) {
     if (!terug) confetti();
     badges(komt); zet(el("h2", terug ? "Howdy " + D.naam + "!" : "Yeehaw, tot snel!"));
     if (terug) aftellen();
+    var naar = el("button", D.sheriff ? "⭐ Bekijk de Sheriff-muur" : "📸 Maak mijn WANTED-poster", "s"); naar.type = "button"; naar.style.marginTop = "14px"; zet(naar, el("p", D.sheriff ? "Zie wie er allemaal komen." : "Daarna zie je wie er nog meer komen!", "klein"));
+    naar.onclick = function () { sp.previousElementSibling.scrollIntoView({ behavior: RUSTIG ? "auto" : "smooth", block: "start" }); };
   } else { if (!terug) tumbleweed(); zet(el("div", "🌵", "hoed"), el("h2", "Wat jammer!")); }
   zet(el("p", (komt.length ? "" : "Bedankt voor het doorgeven. We gaan je missen! ") + (een ? "Jouw antwoord" : "Jullie antwoord") + " is binnen:"));
   var l = el("p", "", "antw"); D.eerder.split("; ").forEach(function (r, i) { if (i) l.appendChild(el("br")); l.appendChild(document.createTextNode(een ? r.slice(r.lastIndexOf(": ") + 2) : r)); }); zet(l);
   var w = el("button", "Uitnodiging bekijken of antwoord wijzigen", "lnk"); w.type = "button"; w.onclick = function () { leeg(); uitnodiging(); }; zet(w);
   if (komt.length) {
-    zet(el("p", "Dit kun je nu nog doen, maar het hoeft niet:"));
+    zet(el("p", "En dan nog even dit:"));
     blok("🍽️ Allergieën of dieetwensen?"); dieet();
     blok("📅 Zet het in je agenda"); agenda();
-    blok("📸 Maak je WANTED-selfie"); var sp = el("div"); zet(sp); selfie(sp, komt);
+    blok("📸 WANTED: " + (een ? "jij!" : "jullie!")); var sp = el("div"); zet(sp); selfie(sp, komt);
     blok("🎵 Vraag een nummer aan"); verzoek();
     blok("👢 Wat trek ik aan?"); kleding();
     blok("🕵️ KYC: Know Your Cowboy"); var kp = el("div"); zet(kp); kyc(kp);
@@ -277,7 +281,7 @@ function kijker() {
 }
 function selfie(vak, komt) {
   vak.textContent = ""; var naam = cowboy(D.wie), m = el("p", "", "klein"); m.setAttribute("role", "status");
-  vak.appendChild(el("p", "Zet je gezicht op een echte WANTED-poster, of kies een dier met cowboyhoed. Daarna gaat de Sheriff-muur open en zie je wie er nog meer komen!"));
+  vak.appendChild(el("p", "Maak een selfie of kies een dier met cowboyhoed. Zet een hoed, snor of gouden tand op en deel je poster. Daarna gaat de Sheriff-muur open en zie je wie er nog meer komen!"));
   komt.forEach(function (n) {
     var rij = el("div", "", "duo"), l = el("label", "📸 Selfie", "ag cam"), z = el("button", "🐴 Kies een dier", "ag cam"), f = el("input");
     if (komt.length > 1) vak.appendChild(el("p", n, "agt")); z.type = "button"; z.onclick = function () { dieren(D.wie.indexOf(n)); }; f.type = "file"; f.accept = "image/*"; f.setAttribute("capture", "user"); l.setAttribute("aria-label", "Selfie van " + n); f.setAttribute("aria-label", "Selfie van " + n); z.setAttribute("aria-label", "Kies een dier voor " + n); l.appendChild(f); rij.appendChild(l); rij.appendChild(z); vak.appendChild(rij);
