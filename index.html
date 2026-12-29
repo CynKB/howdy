@@ -223,8 +223,8 @@ function kyc(plek) {
     if (x < .1 || x > .34 || y < .6) return; var nu = Date.now(); n = nu - laatst < 1500 ? n + 1 : 1; laatst = nu; if (n < 5) return;
     n = 0; bezig = true; var h = el("div", "", "hoedje"), B = img.offsetWidth, H = img.offsetHeight, L = img.offsetLeft, T = img.offsetTop;
     h.innerHTML = '<svg viewBox="0 0 100 56" width="100%"><path d="M27 38C28 16 34 5 42 8q8 5 16 0c8-3 14 8 15 30z" fill="#8a5427" stroke="#3a1b0b" stroke-width="2.5"/><path d="M26 31q24 8 48 0l1 8q-25 9-50 0z" fill="#3a1b0b"/><path d="M3 32c10 10 26 7 47 8s37 2 47-8c0 16-22 22-47 22S3 48 3 32z" fill="#a5682f" stroke="#3a1b0b" stroke-width="2.5"/></svg>';
-    h.style.width = B * .15 + "px"; h.style.left = L + B * .56 + "px"; h.style.top = T + H * .42 + "px"; img.parentNode.appendChild(h); h.getBoundingClientRect();
-    requestAnimationFrame(function () { h.style.left = L + B * .13 + "px"; h.style.top = T + H * .625 + "px"; h.style.transform = "rotate(-8deg)"; });
+    h.style.width = B * .125 + "px"; h.style.left = L + B * .56 + "px"; h.style.top = T + H * .42 + "px"; img.parentNode.appendChild(h); h.getBoundingClientRect();
+    requestAnimationFrame(function () { h.style.left = L + B * .19 + "px"; h.style.top = T + H * .645 + "px"; h.style.transform = "rotate(-8deg)"; });
     var t = el("div", "🐾 Betrapt! De kat heeft een hoed gestolen.", "toast"); t.setAttribute("role", "status"); setTimeout(function () { document.body.appendChild(t); }, 900);
     setTimeout(function () { t.remove(); h.remove(); bezig = false; }, 6500);
   });
