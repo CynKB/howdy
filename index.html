@@ -68,6 +68,9 @@ figure{margin:0}
 @media (prefers-reduced-motion:reduce){.badges figure{animation:none}}
 .cam{display:block;margin:0 0 13px;padding:17px 14px;border-radius:12px;cursor:pointer;font-weight:700;text-align:center}
 .cam input{position:absolute;opacity:0;width:1px;height:1px}.cam:focus-within{outline:3px solid #1f5c99;outline-offset:2px}
+.acc{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}
+.acc button{margin:0;padding:13px 6px;border:2px solid #6f3b18;border-radius:10px;background:#fffaf0;color:#33190f;font:700 16px Figtree,Arial,sans-serif;box-shadow:none;cursor:pointer}
+.acc button::before,.acc button::after{display:none}.acc button[aria-pressed=true]{background:#1d355e;border-color:#1d355e;color:#fff}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}.duo .cam{padding:17px 6px}
 .dieren button{all:unset;cursor:pointer;border-radius:6px;overflow:hidden;box-shadow:0 2px 5px rgba(0,0,0,.4)}.dieren button:focus-visible{outline:4px solid #f6e3b6}
 .affiche{display:block;width:100%;height:auto;margin:4px 0 16px;border-radius:6px;box-shadow:0 5px 14px rgba(51,25,15,.35)}
@@ -160,7 +163,7 @@ function uitnodiging() {
   aftellen(); zet(dl); if (D.kind) zet(el("p", D.kind));
   zet(el("h2", een ? "Kom je ook?" : "Komen jullie ook?"), el("p", "Laat het weten vóór " + f.voor + ".", "klein"));
   if (D.eerder) zet(el("p", "Al doorgegeven: " + D.eerder + ". Kies opnieuw als er iets verandert.", "klein"));
-  var stuur = el("button", "Verstuur ons antwoord", "s"); stuur.type = "button"; stuur.disabled = true; stuur.addEventListener("click", function () { tril(60); });
+  var stuur = el("button", "Verstuur ons antwoord", "s"); stuur.type = "button"; stuur.disabled = true; stuur.addEventListener("click", function () { tril(220); });
   var fout = el("p", "", "fout"); fout.setAttribute("role", "alert");
   D.wie.forEach(function (n, i) {
     var v = el("div", "", "p"); v.setAttribute("role", "group"); v.setAttribute("aria-label", n); if (!een) v.appendChild(el("b", n));
@@ -266,10 +269,11 @@ document.addEventListener("click", function (e) {
   } catch (f) {}
 }, true);
 /* WANTED-selfie: de gezichtscheck draait op de telefoon zelf; de foto gaat alleen weg met het vinkje */
-var KIJKER = null;
+var KIJKER = null, ACC = {};
+function plaatje(u) { return new Promise(function (ja, nee) { var i = new Image(); i.onload = function () { ja(i); }; i.onerror = nee; i.src = u; }); }
 function kijker() {
   return KIJKER || (KIJKER = new Promise(function (ja, nee) { var c = el("script"); c.src = "gezicht.js"; c.onload = ja; c.onerror = nee; document.head.appendChild(c); })
-    .then(function () { return faceapi.nets.tinyFaceDetector.loadFromUri("./"); }).catch(function (f) { KIJKER = null; throw f; }));
+    .then(function () { return Promise.all([faceapi.nets.tinyFaceDetector.loadFromUri("./"), faceapi.nets.faceLandmark68TinyNet.loadFromUri("./"), plaatje("acc-hoed.webp"), plaatje("acc-sjaal.webp")]); }).then(function (r) { ACC.hoed = r[2]; ACC.sjaal = r[3]; }).catch(function (f) { KIJKER = null; throw f; }));
 }
 function selfie(vak, komt) {
   vak.textContent = ""; var naam = cowboy(D.wie), m = el("p", "", "klein"); m.setAttribute("role", "status");
@@ -292,31 +296,40 @@ function selfie(vak, komt) {
     im.onerror = function () { URL.revokeObjectURL(url); m.textContent = "Deze foto kan ik niet openen. Probeer het nog een keer."; };
     im.onload = function () {
       var sch = Math.min(1, 900 / Math.max(im.naturalWidth, im.naturalHeight)), c = el("canvas"); c.width = Math.round(im.naturalWidth * sch); c.height = Math.round(im.naturalHeight * sch); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
-      kijker().then(function () { var zoekt = function (n) { return faceapi.detectAllFaces(c, new faceapi.TinyFaceDetectorOptions({ inputSize: n, scoreThreshold: .6 })); }; return zoekt(320).then(function (r) { return r.length ? r : zoekt(224); }); }).then(function (g) {
-        g = g.map(function (x) { return x.box; }).filter(function (x) { return x.width > c.width * .1; }).sort(function (p, q) { return q.width - p.width; });
+      kijker().then(function () { var zoekt = function (n) { return faceapi.detectAllFaces(c, new faceapi.TinyFaceDetectorOptions({ inputSize: n, scoreThreshold: .6 })).withFaceLandmarks(true); }; return zoekt(320).then(function (r) { return r.length ? r : zoekt(224); }); }).then(function (g) {
+        g = g.filter(function (x) { return x.detection.box.width > c.width * .1; }).sort(function (p, q) { return q.detection.box.width - p.detection.box.width; });
         if (!g.length) { m.textContent = "Ik zie geen gezicht. Kom wat dichterbij, zorg voor licht en probeer het nog een keer. Of kies een dier!"; return; }
-        m.textContent = ""; klaarMet(snij(c, g[0], 560), i);
+        m.textContent = ""; klaarMet(snij(c, g[0].detection.box, 560, g[0].landmarks.positions), i);
       }, function () { m.textContent = "Dat lukte niet. Controleer je internet en probeer het nog een keer."; });
     };
     im.src = url;
   }
   /* Vierkant rond alleen het gezicht, in oude sepiakleur */
-  function snij(c, g, z) {
-    var k = Math.min(Math.max(g.width, g.height) * 1.75, c.width, c.height), x = Math.max(0, Math.min(c.width - k, g.x + g.width / 2 - k / 2)), y = Math.max(0, Math.min(c.height - k, g.y + g.height * .44 - k / 2)), u = el("canvas"), t = u.getContext("2d"); u.width = u.height = z;
+  function snij(c, g, z, pt) {
+    var k = Math.min(Math.max(g.width, g.height) * 2.05, c.width, c.height), x = Math.max(0, Math.min(c.width - k, g.x + g.width / 2 - k / 2)), y = Math.max(0, Math.min(c.height - k, g.y + g.height * .44 - k / 2)), u = el("canvas"), t = u.getContext("2d"); u.width = u.height = z;
     t.drawImage(c, x, y, k, k, 0, 0, z, z); var d = t.getImageData(0, 0, z, z), p = d.data;
     for (var i = 0; i < p.length; i += 4) { var w = Math.min(255, Math.max(0, (p[i] * .3 + p[i + 1] * .59 + p[i + 2] * .11 - 128) * 1.12 + 136)); p[i] = Math.min(255, w * 1.06 + 14); p[i + 1] = w * .92 + 6; p[i + 2] = w * .7; }
-    t.putImageData(d, 0, 0); return u;
+    t.putImageData(d, 0, 0); u.punten = pt.map(function (q) { return { x: (q.x - x) / k * z, y: (q.y - y) / k * z }; }); return u;
   }
   function klaarMet(foto, i, dier) {
     var laden = document.fonts && document.fonts.load ? Promise.all([document.fonts.load("80px Rye"), document.fonts.load("700 40px Figtree")]).catch(function () {}) : Promise.resolve();
     laden.then(function () {
-      var c = affiche(foto, naam[i]), im = el("img", "", "affiche"), url = c.toDataURL("image/jpeg", .88), b = el("button", "Deel of bewaar je poster", "s"); im.src = url; im.alt = "WANTED-poster van " + naam[i]; b.type = "button";
-      var by = atob(url.split(",")[1]), u = new Uint8Array(by.length); for (var q = 0; q < by.length; q++) u[q] = by.charCodeAt(q); var fl = null; try { fl = new File([u], "wanted.jpg", { type: "image/jpeg" }); } catch (e) {}
+      var aan = {}, url, fl, im = el("img", "", "affiche"), b = el("button", "Deel of bewaar je poster", "s"), bar = el("div", "", "acc"), hint = el("p", "", "klein"); im.alt = "WANTED-poster van " + naam[i]; b.type = "button"; hint.setAttribute("role", "status");
+      function teken() {
+        url = affiche(foto, naam[i], aan).toDataURL("image/jpeg", .88); im.src = url;
+        var by = atob(url.split(",")[1]), u = new Uint8Array(by.length); for (var q = 0; q < by.length; q++) u[q] = by.charCodeAt(q); fl = null; try { fl = new File([u], "wanted.jpg", { type: "image/jpeg" }); } catch (e) {}
+      }
+      teken();
       b.onclick = function () { if (fl && navigator.canShare && navigator.canShare({ files: [fl] })) { navigator.share({ files: [fl] }).catch(function () {}); return; } var a = el("a"); a.href = url; a.download = "wanted.jpg"; document.body.appendChild(a); a.click(); a.remove(); };
+      if (!dier) [["hoed", "🤠 Hoed"], ["sjaal", "🧣 Sjaal"], ["tand", "🦷 Gouden tand"], ["snor", "🥸 Snor"]].forEach(function (a) {
+        var k = el("button", a[1]); k.type = "button"; k.setAttribute("aria-pressed", "false"); bar.appendChild(k);
+        k.onclick = function () { aan[a[0]] = !aan[a[0]]; k.setAttribute("aria-pressed", String(aan[a[0]])); hint.textContent = aan.tand && !tandPlek(foto.punten) ? "Voor de gouden tand moet je lachen met je tanden bloot. Maak een nieuwe selfie!" : ""; teken(); };
+      });
       var l = el("label", "", "vink"), v = el("input"), o = el("button", "Open de Sheriff-muur"); v.type = "checkbox"; l.appendChild(v); l.appendChild(el("span", "Zet mijn foto op de Sheriff-muur. Alleen gasten met een uitnodiging zien hem. Kind op de foto? Dan kiest een ouder.")); o.type = "button";
-      o.onclick = function () { o.disabled = true; o.textContent = "Even geduld..."; var k = foto, t = el("canvas"); t.width = t.height = 240; t.getContext("2d").drawImage(k, 0, 0, 240, 240);
-        google.script.run.withSuccessHandler(function () { D.sheriff = true; l.remove(); toonMuur(uit, o); }).withFailureHandler(function () { o.disabled = false; o.textContent = "Lukte niet, probeer opnieuw"; }).selfie({ i: i, foto: dier || v.checked ? t.toDataURL("image/jpeg", .72) : "" }); };
-      uit.textContent = ""; (dier ? [im, b, o] : [im, b, l, o]).forEach(function (x) { uit.appendChild(x); });
+      o.onclick = function () { o.disabled = true; o.textContent = "Even geduld..."; var t = el("canvas"), x = t.getContext("2d"); t.width = t.height = 240; x.scale(240 / 560, 240 / 560); x.drawImage(foto, 0, 0, 560, 560); versier(x, foto.punten, aan);
+        google.script.run.withSuccessHandler(function () { D.sheriff = true; [l, bar, hint, kop].forEach(function (y) { y.remove(); }); toonMuur(uit, o); }).withFailureHandler(function () { o.disabled = false; o.textContent = "Lukte niet, probeer opnieuw"; }).selfie({ i: i, foto: dier || v.checked ? t.toDataURL("image/jpeg", .72) : "" }); };
+      var kop = el("p", "Maak je look af:", "agt");
+      uit.textContent = ""; (dier ? [im, b, o] : [im, kop, bar, hint, b, l, o]).forEach(function (x) { uit.appendChild(x); });
     });
   }
   function knopMuur(plek) { var o = el("button", "Bekijk de Sheriff-muur"); o.type = "button"; o.onclick = function () { o.disabled = true; o.textContent = "Even geduld..."; toonMuur(plek, o); }; plek.appendChild(o); }
@@ -329,7 +342,24 @@ function selfie(vak, komt) {
     }).withFailureHandler(function () { o.disabled = false; o.textContent = "Lukte niet, probeer opnieuw"; }).muur();
   }
 }
-function affiche(foto, naam) {
+/* Accessoires op de gevonden gezichtspunten (68 punten: ogen 36-47, mond 48-67, kin 8) */
+function midden(p, a, b) { var x = 0, y = 0, n = b - a + 1; for (var i = a; i <= b; i++) { x += p[i].x / n; y += p[i].y / n; } return { x: x, y: y }; }
+function tandPlek(p) { var br = Math.hypot(p[64].x - p[60].x, p[64].y - p[60].y), op = Math.hypot(p[66].x - p[62].x, p[66].y - p[62].y); return op > br * .1 ? { b: br, h: op } : null; }
+function versier(x, p, aan) {
+  if (!p || !aan) return;
+  var l = midden(p, 36, 41), r = midden(p, 42, 47), m = { x: (l.x + r.x) / 2, y: (l.y + r.y) / 2 }, hoek = Math.atan2(r.y - l.y, r.x - l.x), kin = Math.hypot(p[8].x - m.x, p[8].y - m.y), br = Math.max(Math.hypot(p[16].x - p[0].x, p[16].y - p[0].y), kin * 1.15);
+  function op(q, f) { x.save(); x.translate(q.x, q.y); x.rotate(hoek); f(); x.restore(); }
+  if (aan.sjaal) op(m, function () { var w = br * 1.75, h = w * ACC.sjaal.height / ACC.sjaal.width; x.drawImage(ACC.sjaal, -w * .4, kin * 1.04 - h * .3, w, h); });
+  if (aan.tand) { var t = tandPlek(p); if (t) op({ x: p[62].x + (p[63].x - p[62].x) * .75, y: p[62].y + (p[63].y - p[62].y) * .75 }, function () {
+    var w = t.b * .2, h = Math.min(t.h * .85, w * 1.3), g = x.createLinearGradient(-w / 2, 0, w / 2, h); g.addColorStop(0, "#fff3b0"); g.addColorStop(.35, "#f2b705"); g.addColorStop(1, "#a86a00");
+    x.fillStyle = g; x.strokeStyle = "#7a4a00"; x.lineWidth = Math.max(.8, w * .06); x.beginPath(); x.moveTo(-w / 2, 0); x.lineTo(w / 2, 0); x.lineTo(w / 2, h * .7); x.quadraticCurveTo(w / 2, h, 0, h); x.quadraticCurveTo(-w / 2, h, -w / 2, h * .7); x.closePath(); x.fill(); x.stroke();
+    var s = w * .75; x.translate(w * .35, h * .15); x.fillStyle = "#fff"; x.beginPath(); for (var i = 0; i < 8; i++) { var q = i % 2 ? s * .16 : s, a = i * Math.PI / 4; x.lineTo(Math.cos(a) * q, Math.sin(a) * q); } x.closePath(); x.fill(); }); }
+  if (aan.snor) op({ x: p[33].x + (p[51].x - p[33].x) * .3, y: p[33].y + (p[51].y - p[33].y) * .3 }, function () {
+    var w = br * .31, g = x.createLinearGradient(0, -w * .2, 0, w * .35); g.addColorStop(0, "#5b351c"); g.addColorStop(1, "#24120a"); x.fillStyle = g;
+    [-1, 1].forEach(function (k) { x.save(); x.scale(k * w, w); x.beginPath(); x.moveTo(0, -.1); x.bezierCurveTo(.22, -.3, .5, -.12, .66, .06); x.bezierCurveTo(.78, .18, .92, .14, .95, -.03); x.bezierCurveTo(1.08, .2, .9, .4, .66, .36); x.bezierCurveTo(.4, .33, .2, .24, 0, .13); x.closePath(); x.fill(); x.restore(); }); });
+  if (aan.hoed) op(m, function () { var w = br * 1.95, h = w * ACC.hoed.height / ACC.hoed.width; x.drawImage(ACC.hoed, -w / 2, -kin * .52 - h * .78, w, h); });
+}
+function affiche(foto, naam, aan) {
   var c = el("canvas"), x = c.getContext("2d"), W = 1080, H = 1440, i; c.width = W; c.height = H;
   var g = x.createRadialGradient(W / 2, H / 2, 200, W / 2, H / 2, 950); g.addColorStop(0, "#f6e3b6"); g.addColorStop(1, "#c4934d"); x.fillStyle = g; x.fillRect(0, 0, W, H);
   for (i = 0; i < 800; i++) { x.fillStyle = "rgba(90,47,22," + Math.random() * .09 + ")"; x.beginPath(); x.arc(Math.random() * W, Math.random() * H, Math.random() * 6, 0, 7); x.fill(); }
@@ -337,6 +367,8 @@ function affiche(foto, naam) {
   function regel(t, y, m, f, br) { do { x.font = f.replace("#", m); m -= 2; } while (x.measureText(t).width > (br || 900) && m > 20); x.fillText(t, W / 2, y); }
   regel("WANTED", 185, 215, "#px Rye,Georgia,serif"); regel("DEAD OR DANCING", 322, 74, "#px Rye,Georgia,serif", 800);
   x.fillStyle = "#4a2410"; x.fillRect(232, 382, 616, 616); x.fillStyle = "#d9a441"; x.fillRect(242, 392, 596, 596); x.drawImage(foto, 260, 410, 560, 560);
+  x.save(); x.beginPath(); x.rect(260, 410, 560, 560); x.clip(); x.translate(260, 410); versier(x, foto.punten, { sjaal: aan && aan.sjaal, tand: aan && aan.tand, snor: aan && aan.snor }); x.restore();
+  x.save(); x.beginPath(); x.rect(80, 362, 920, 608); x.clip(); x.translate(260, 410); versier(x, foto.punten, { hoed: aan && aan.hoed }); x.restore();
   x.fillStyle = "#82230f"; regel(naam, 1072, 100, "#px Rye,Georgia,serif", 920);
   x.fillStyle = "#4a2410"; regel("Gezocht wegens linedancen zonder vergunning", 1158, 42, "700 #px Figtree,Arial,sans-serif", 900); x.fillRect(240, 1206, W - 480, 4);
   regel("BELONING", 1258, 54, "#px Rye,Georgia,serif"); regel("Eeuwige roem op de dansvloer", 1328, 48, "700 #px Figtree,Arial,sans-serif", 900); return c;
@@ -396,7 +428,7 @@ var RUSTIG = window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").
 /* Korte trilling; telefoons die dit niet kunnen slaan het over */
 function tril(p) { try { if (!RUSTIG && navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
 function deuren() {
-  if (RUSTIG) return; tril([40, 420, 70, 260, 40]); var d = el("div", "", "saloon"); d.setAttribute("aria-hidden", "true"); d.appendChild(el("i")); d.appendChild(el("i"));
+  if (RUSTIG) return; tril([250, 120, 250, 120, 400]); var d = el("div", "", "saloon"); d.setAttribute("aria-hidden", "true"); d.appendChild(el("i")); d.appendChild(el("i"));
   document.body.appendChild(d); setTimeout(function () { d.remove(); }, 3500);
 }
 function confetti() {
