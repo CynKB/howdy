@@ -62,10 +62,9 @@ figure{margin:0}
 .badges figcaption{font:400 18px/1.2 Rye,Georgia,serif;color:#82230f;margin-top:2px}
 .badges.meer figcaption{font-size:16px}
 @keyframes ster{from{transform:scale(0) rotate(-200deg);opacity:0}}
-details.kl{margin:-6px 0 18px;padding:0 0 12px;border-top:0;border-bottom:2px dashed #d9a441}
 .rek{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 4px}
-.rek figure{padding:10px 8px;border:2px solid #d9a441;border-radius:10px;background:#fffaf0}
-.rek svg{display:block;width:84px;height:auto;margin:0 auto 4px}.rek figcaption{font-weight:700;font-size:15px}
+.rek figure{overflow:hidden;border:2px solid #d9a441;border-radius:10px;background:#fffaf0}
+.rek img{display:block;width:100%;height:auto}.rek figcaption{font-weight:700;font-size:15px;padding:7px 4px 8px}
 @media (prefers-reduced-motion:reduce){.badges figure{animation:none}}
 /* Katy */
 .katy{position:fixed;left:0;bottom:6px;width:170px;z-index:8;pointer-events:none;animation:wandel 9s linear forwards}
@@ -147,7 +146,7 @@ function uitnodiging() {
   var dl = el("dl"); [["Wanneer", f.datum], ["Hoe laat", f.tijd], ["Waar", f.plek], ["Wat", f.wat], ["Dresscode", f.dress]].forEach(function (r) {
     var dd = el("dd", r[1]); if (r[0] === "Waar") { dd.appendChild(el("br")); var a = el("a", "Bekijk de route"); a.href = f.kaart; a.target = "_blank"; a.rel = "noopener"; dd.appendChild(a); }
     dl.appendChild(el("dt", r[0])); dl.appendChild(dd); });
-  aftellen(); zet(dl); kleding(); if (D.kind) zet(el("p", D.kind));
+  aftellen(); zet(dl); if (D.kind) zet(el("p", D.kind));
   zet(el("h2", een ? "Kom je ook?" : "Komen jullie ook?"), el("p", "Laat het weten vóór " + f.voor + ".", "klein"));
   if (D.eerder) zet(el("p", "Al doorgegeven: " + D.eerder + ". Kies opnieuw als er iets verandert.", "klein"));
   var stuur = el("button", "Verstuur ons antwoord", "s"); stuur.type = "button"; stuur.disabled = true;
@@ -195,6 +194,7 @@ function klaar(terug) {
     zet(el("p", "Dit kun je nu nog doen, maar het hoeft niet:"));
     blok("🍽️ Allergieën of dieetwensen?"); dieet();
     blok("📅 Zet het in je agenda"); agenda();
+    blok("👢 Wat trek ik aan?"); kleding();
     blok("🕵️ KYC: Know Your Cowboy"); var kp = el("div"); zet(kp); kyc(kp);
   }
   blok("❓ Heb je nog een vraag?"); vraagje();
@@ -241,17 +241,12 @@ document.addEventListener("click", function (e) {
       g.gain.setValueAtTime(.0001, s); g.gain.exponentialRampToValueAtTime(v, s + .004); g.gain.exponentialRampToValueAtTime(.0001, s + .2); o.connect(g); g.connect(GELUID.destination); o.start(s); o.stop(s + .22); }); });
   } catch (f) {}
 }, true);
-/* Dresscode-voorbeelden */
-var KLEREN = [
-  ["Cowboyhoed", '<path d="M27 58C28 34 34 21 42 25q8 6 16 0c8-4 14 9 15 33z" fill="#8a5427"/><path d="M26 50q24 9 48 0l1 9q-25 10-50 0z" fill="#3a1b0b" stroke="none"/><path d="M3 50c10 11 26 8 47 9s37 2 47-9c0 18-22 24-47 24S3 68 3 50z" fill="#a5682f"/>'],
-  ["Geruite blouse", '<defs><pattern id="ruit" width="14" height="14" patternUnits="userSpaceOnUse"><path fill="#b5331f" d="M0 0h14v14H0z"/><path fill="#1d355e" opacity=".6" d="M0 0h5v14H0z"/><path fill="#1d355e" opacity=".6" d="M0 0h14v5H0z"/><path stroke="#fbe9c4" stroke-width=".9" d="M10 0v14M0 10h14"/></pattern></defs><path d="M36 14L14 24 4 56l14 5 7-18v45h50V43l7 18 14-5-10-32-22-10-14 9z" fill="url(#ruit)"/><path d="M36 14l14 9-9 11zM64 14l-14 9 9 11z" fill="#b5331f"/><path d="M50 24v64"/><g fill="#fbe9c4" stroke="none"><circle cx="50" cy="42" r="1.800"/><circle cx="50" cy="56" r="1.800"/><circle cx="50" cy="70" r="1.800"/></g>'],
-  ["Laarzen", '<g id="lr"><path d="M20 12q9 6 19 0l1 44c1 8 12 10 14 18l1 8H34l-3-6-3 9h-9c2-22 4-44 1-73z" fill="#8a4a22"/><path d="M25 32q5-9 9 0-4 9-9 0zM33 82h22" fill="none" stroke="#e3ab48"/></g><path d="M58 12q9 6 19 0l1 44c1 8 12 10 14 18l1 8H72l-3-6-3 9h-9c2-22 4-44 1-73z" fill="#8a4a22"/><path d="M63 32q5-9 9 0-4 9-9 0zM71 82h22" fill="none" stroke="#e3ab48"/>'],
-  ["Bandana", '<path d="M10 26q40 15 80 0L52 84q-2 3-4 0z" fill="#c1272d"/><path d="M10 26q-6-8 4-10 36 12 72 0 10 2 4 10-40 15-80 0z" fill="#a01d23"/><g fill="#fff" stroke="none"><circle cx="32" cy="42" r="2.400"/><circle cx="50" cy="44" r="2.400"/><circle cx="68" cy="42" r="2.400"/><circle cx="41" cy="55" r="2.400"/><circle cx="59" cy="55" r="2.400"/><circle cx="50" cy="67" r="2.400"/></g>']
-];
+/* Dresscode-voorbeelden (foto's: Unsplash, vrij te gebruiken) */
 function kleding() {
-  var d = el("details", "", "kl"), r = el("div", "", "rek"); d.appendChild(el("summary", "Wat trek ik aan?"));
-  KLEREN.forEach(function (x) { var f = el("figure"); f.innerHTML = '<svg viewBox="0 0 100 96" aria-hidden="true"><g stroke="#3a1b0b" stroke-width="2.500" stroke-linejoin="round">' + x[1] + "</g></svg>"; f.appendChild(el("figcaption", x[0])); r.appendChild(f); });
-  d.appendChild(r); d.appendChild(el("p", "Eén ding is al genoeg. Een spijkerbroek met een geruite blouse of een bandana is ook helemaal goed!", "klein")); zet(d);
+  var r = el("div", "", "rek");
+  [["hoed", "Hoed", "Bruine cowboyhoed"], ["sjaal", "Sjaal", "Poedel met cowboyhoed en rode bandana"], ["broek", "Spijkerbroek", "Blauwe spijkerbroek"], ["laarzen", "Laarzen", "Bruine cowboylaarzen met een touw"]].forEach(function (x) {
+    var f = el("figure"), m = el("img"); m.src = x[0] + ".jpg"; m.alt = x[2]; m.width = m.height = 420; f.appendChild(m); f.appendChild(el("figcaption", x[1])); r.appendChild(f); });
+  zet(el("p", "Eén ding is al genoeg. Een spijkerbroek met een sjaal is ook helemaal goed!"), r);
 }
 /* Katy wandelt met de gestolen hoed het beeld uit zodra iemand onderaan pagina 2 is */
 var KATY = '<svg viewBox="0 0 210 150" width="100%"><g class="staart"><path d="M44 78C18 74 8 50 20 30" fill="none" stroke="#2e211b" stroke-width="12" stroke-linecap="round"/><path d="M17 40l4-11" stroke="#d07a2d" stroke-width="12" stroke-linecap="round"/></g>' +
