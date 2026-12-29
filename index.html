@@ -269,8 +269,8 @@ function selfie(vak, komt) {
   vak.appendChild(m); var uit = el("div"); vak.appendChild(uit); if (D.sheriff) knopMuur(uit);
   function dieren(i) {
     uit.textContent = ""; m.textContent = "Welk dier ben jij" + (komt.length > 1 ? ", " + D.wie[i] : "") + "?"; var w = el("div", "", "muur dieren"); uit.appendChild(w);
-    ["paard", "koe", "kat", "hond", "vos", "varken", "aap", "leeuw", "beer"].forEach(function (d) {
-      var b = el("button"), im = el("img"); b.type = "button"; im.src = d + ".jpg"; im.alt = d.charAt(0).toUpperCase() + d.slice(1) + " met cowboyhoed"; b.appendChild(im); w.appendChild(b);
+    ["paard", "koe", "kat", "hond", "vos", "varken", "aap", "leeuw", "beer", "adelaar", "bizon", "wasbeer", "gordeldier", "coyote", "eland", "stinkdier", "prairiehond", "opossum"].forEach(function (d) {
+      var b = el("button"), im = el("img"); b.type = "button"; im.src = d + ".jpg?2"; im.alt = d.charAt(0).toUpperCase() + d.slice(1) + " met cowboyhoed"; b.appendChild(im); w.appendChild(b);
       b.onclick = function () { var c = el("canvas"); c.width = c.height = 560; c.getContext("2d").drawImage(im, 0, 0, 560, 560); m.textContent = ""; klaarMet(c, i, true); };
     });
   }
