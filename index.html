@@ -76,6 +76,7 @@ figure{margin:0}
 .muur figure{padding:5px 5px 6px;background:#f6e3b6;border-radius:3px;box-shadow:0 2px 5px rgba(0,0,0,.4)}.muur figure:nth-child(2n){transform:rotate(1.6deg)}.muur figure:nth-child(3n){transform:rotate(-1.4deg)}
 .muur img,.leegster{display:block;width:100%;aspect-ratio:1}.leegster{display:flex;align-items:center;justify-content:center;background:#e7cf98;color:#b97a17;font-size:44px}
 .muur figcaption{margin-top:5px;font:400 12.5px/1.2 Rye,Georgia,serif;color:#4a2410;overflow-wrap:anywhere}
+.tekst{display:block;width:100%;box-sizing:border-box;margin:0 0 14px;padding:15px 14px;border:2px solid #6f3b18;border-radius:10px;background:#fffaf0;color:inherit;font:inherit}
 /* Katy */
 .katy{position:fixed;left:0;bottom:6px;width:170px;z-index:8;pointer-events:none;animation:wandel 9s linear forwards}
 .katy>div{animation:stapje .36s ease-in-out infinite alternate}
@@ -121,7 +122,7 @@ var google = { script: { run: loper() } };
 function loper(ja, nee) {
   function doe(a, x) { vraag(a, x).then(function (r) { if (ja) ja(r); }, function (f) { if (nee) nee(f); }); }
   return { withSuccessHandler: function (f) { return loper(f, nee); }, withFailureHandler: function (f) { return loper(ja, f); },
-    gezien: function () { doe("gezien"); }, liedje: function () { doe("liedje"); }, antwoord: function (c, x) { doe("antwoord", x); }, opmerking: function (c, x) { doe("opmerking", x); }, vraag: function (c, x) { doe("vraag", x); }, selfie: function (x) { doe("selfie", x); }, muur: function () { doe("muur"); }, vanmuur: function () { doe("vanmuur"); } };
+    gezien: function () { doe("gezien"); }, liedje: function () { doe("liedje"); }, antwoord: function (c, x) { doe("antwoord", x); }, opmerking: function (c, x) { doe("opmerking", x); }, vraag: function (c, x) { doe("vraag", x); }, nummer: function (x) { doe("nummer", x); }, selfie: function (x) { doe("selfie", x); }, muur: function () { doe("muur"); }, vanmuur: function () { doe("vanmuur"); } };
 }
 zet(el("p", "Je uitnodiging wordt geladen..."));
 if (!/^g[0-9a-f]{14}$/.test(CODE)) start(); else laad(2);
@@ -159,7 +160,7 @@ function uitnodiging() {
   aftellen(); zet(dl); if (D.kind) zet(el("p", D.kind));
   zet(el("h2", een ? "Kom je ook?" : "Komen jullie ook?"), el("p", "Laat het weten vóór " + f.voor + ".", "klein"));
   if (D.eerder) zet(el("p", "Al doorgegeven: " + D.eerder + ". Kies opnieuw als er iets verandert.", "klein"));
-  var stuur = el("button", "Verstuur ons antwoord", "s"); stuur.type = "button"; stuur.disabled = true;
+  var stuur = el("button", "Verstuur ons antwoord", "s"); stuur.type = "button"; stuur.disabled = true; stuur.addEventListener("click", function () { tril(60); });
   var fout = el("p", "", "fout"); fout.setAttribute("role", "alert");
   D.wie.forEach(function (n, i) {
     var v = el("div", "", "p"); v.setAttribute("role", "group"); v.setAttribute("aria-label", n); if (!een) v.appendChild(el("b", n));
@@ -176,6 +177,17 @@ function uitnodiging() {
   }
 }
 /* Vraag aan de gastvrouw: komt in haar mail en in de lijst */
+function verzoek() {
+  var t = el("input", "", "tekst"), b = el("button", "Zet op de dj-lijst", "s"), m = el("p", "Onze dj doet zijn best om het te draaien.", "klein");
+  t.type = "text"; t.maxLength = 120; t.placeholder = "Artiest en nummer"; t.setAttribute("aria-label", "Artiest en nummer"); b.type = "button"; m.setAttribute("role", "status");
+  t.onkeydown = function (e) { if (e.key === "Enter") { e.preventDefault(); b.click(); } };
+  b.onclick = function () { var w = t.value.trim(); if (!w) { t.focus(); return; } b.disabled = true; b.textContent = "Even geduld...";
+    google.script.run.withSuccessHandler(function (r) { b.disabled = false; t.value = "";
+        if (r === "vol") { b.textContent = "Lijst vol"; b.disabled = t.disabled = true; m.textContent = "Je hebt al 10 nummers aangevraagd. Dat is een heel concert!"; }
+        else { b.textContent = "Nog een nummer"; m.textContent = "Yeehaw! \u201c" + w + "\u201d staat op de dj-lijst."; } })
+      .withFailureHandler(function () { b.disabled = false; b.textContent = "Lukte niet, probeer opnieuw"; }).nummer(w); };
+  zet(t, b, m);
+}
 function vraagje() {
   var t = el("textarea"), b = el("button", "Stel je vraag", "s"), m = el("p", "We sturen je het antwoord via WhatsApp.", "klein");
   t.maxLength = 450; t.setAttribute("aria-label", "Je vraag"); b.type = "button"; m.setAttribute("role", "status");
@@ -205,6 +217,7 @@ function klaar(terug) {
     blok("🍽️ Allergieën of dieetwensen?"); dieet();
     blok("📅 Zet het in je agenda"); agenda();
     blok("📸 Maak je WANTED-selfie"); var sp = el("div"); zet(sp); selfie(sp, komt);
+    blok("🎵 Vraag een nummer aan"); verzoek();
     blok("👢 Wat trek ik aan?"); kleding();
     blok("🕵️ KYC: Know Your Cowboy"); var kp = el("div"); zet(kp); kyc(kp);
   }
@@ -380,8 +393,10 @@ function dieet() {
 }
 /* ---- Extra's: saloondeuren, confetti, tumbleweed, aftelklok en cowboynamen ---- */
 var RUSTIG = window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches;
+/* Korte trilling; telefoons die dit niet kunnen slaan het over */
+function tril(p) { try { if (!RUSTIG && navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
 function deuren() {
-  if (RUSTIG) return; var d = el("div", "", "saloon"); d.setAttribute("aria-hidden", "true"); d.appendChild(el("i")); d.appendChild(el("i"));
+  if (RUSTIG) return; tril([40, 420, 70, 260, 40]); var d = el("div", "", "saloon"); d.setAttribute("aria-hidden", "true"); d.appendChild(el("i")); d.appendChild(el("i"));
   document.body.appendChild(d); setTimeout(function () { d.remove(); }, 3500);
 }
 function confetti() {
