@@ -321,8 +321,8 @@ function selfie(vak, komt) {
     im.onerror = function () { URL.revokeObjectURL(url); m.textContent = "Deze foto kan ik niet openen. Probeer het nog een keer."; };
     im.onload = function () {
       var sch = Math.min(1, 900 / Math.max(im.naturalWidth, im.naturalHeight)), c = el("canvas"); c.width = Math.round(im.naturalWidth * sch); c.height = Math.round(im.naturalHeight * sch); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
-      kijker().then(function () { var zoekt = function (n) { return faceapi.detectAllFaces(c, new faceapi.TinyFaceDetectorOptions({ inputSize: n, scoreThreshold: .6 })).withFaceLandmarks(true); }; return zoekt(320).then(function (r) { return r.length ? r : zoekt(224); }); }).then(function (g) {
-        g = g.filter(function (x) { return x.detection.box.width > c.width * .1; }).sort(function (p, q) { return q.detection.box.width - p.detection.box.width; });
+      kijker().then(function () { var zoekt = function (n) { return faceapi.detectAllFaces(c, new faceapi.TinyFaceDetectorOptions({ inputSize: n, scoreThreshold: .4 })).withFaceLandmarks(true); }; return zoekt(320).then(function (r) { return r.length ? r : zoekt(416); }).then(function (r) { return r.length ? r : zoekt(224); }); }).then(function (g) {
+        g = g.filter(function (x) { return x.detection.box.width > c.width * .06; }).sort(function (p, q) { return q.detection.box.width - p.detection.box.width; });
         if (!g.length) { m.textContent = "Ik zie geen gezicht. Kom wat dichterbij, zorg voor licht en probeer het nog een keer. Of kies een dier!"; return; }
         m.textContent = ""; klaarMet(snij(c, g[0].detection.box, 560, g[0].landmarks.positions), i);
       }, function () { m.textContent = "Dat lukte niet. Controleer je internet en probeer het nog een keer."; });
